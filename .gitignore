@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+data/images/
+data/meta/
+data/annotations/
+model/
+build/
+docs/_*.png
+docs/_*.py
+fonts/
