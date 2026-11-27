@@ -67,55 +67,64 @@ def bin_index(v):
 
 
 def draw_north_arrow(ax, x, y, h):
-    """图廓内指北针：细三角 + N。返回 (fig_rect) 用于标注。"""
-    pos = ax.get_position()
-    w = h * 0.62
-    verts = [(x, y + h), (x + w * 0.5, y), (x - w * 0.5, y)]
-    ax.add_patch(Polygon(verts, closed=True, transform=ax.transAxes,
-                         facecolor="black", edgecolor="black", linewidth=0.6, zorder=6))
-    ax.text(x, y - h * 0.20, "N", transform=ax.transAxes, fontsize=8,
-            ha="center", va="top", fontproperties=CJK, zorder=6)
-    return (pos.x0 + (x - w * 0.5) * pos.width, pos.y0 + (y - h * 0.32) * pos.height,
-            w * pos.width, h * 1.36 * pos.height)
+    """标准指北针：细长三角（左半黑、右半白）+ 短竖杆 + 顶部 N。返回 artist 列表。"""
+    tip = y + h * 0.82
+    base = y + h * 0.18
+    tw = h * 0.52
+    left = Polygon([(x, tip), (x, base), (x - tw * 0.5, base)], closed=True, transform=ax.transAxes,
+                   facecolor="black", edgecolor="black", linewidth=0.5, zorder=7)
+    right = Polygon([(x, tip), (x + tw * 0.5, base), (x, base)], closed=True, transform=ax.transAxes,
+                    facecolor="white", edgecolor="black", linewidth=0.5, zorder=7)
+    stem = Rectangle((x - h * 0.03, y), h * 0.06, h * 0.18, transform=ax.transAxes,
+                     facecolor="black", edgecolor="none", zorder=7)
+    for art in (left, right, stem):
+        ax.add_patch(art)
+    txt = ax.text(x, tip + h * 0.04, "N", transform=ax.transAxes, fontsize=7.2,
+                  ha="center", va="bottom", fontproperties=CJK, zorder=7)
+    return [left, right, stem, txt]
 
 
 def draw_scalebar(ax, x, y, lon_span_deg, km_per_deg, length_km, labels=(0, 100, 200)):
-    """双段比例尺，坐标用 axes fraction。"""
+    """双段比例尺，坐标用 axes fraction。返回 artist 列表。"""
     span = length_km / (km_per_deg * lon_span_deg)  # 目标长度占图幅宽度的比例
     x1 = x + span
-    pos = ax.get_position()
     hh = 0.010
     half = x + (x1 - x) / 2
+    arts = []
     for xa, xb, col in ((x, half, "black"), (half, x1, "white")):
-        ax.add_patch(Rectangle((xa, y), xb - xa, hh, transform=ax.transAxes,
-                               facecolor=col, edgecolor="black", linewidth=0.5, zorder=6))
+        arts.append(Rectangle((xa, y), xb - xa, hh, transform=ax.transAxes,
+                              facecolor=col, edgecolor="black", linewidth=0.5, zorder=6))
+        ax.add_patch(arts[-1])
     for frac, lab in zip((x, x + (x1 - x) / 2, x1), labels):
-        ax.text(frac, y - 0.004, str(lab), transform=ax.transAxes, fontsize=6.5,
-                ha="center", va="top", fontproperties=CJK, zorder=6)
-    ax.text(x1 + 0.035, y - 0.004, "km", transform=ax.transAxes, fontsize=6.5,
-            ha="left", va="top", fontproperties=CJK, zorder=6)
-    return (pos.x0 + x * pos.width, pos.y0 + (y - 0.030) * pos.height,
-            (x1 - x + 0.02) * pos.width, 0.044 * pos.height)
+        arts.append(ax.text(frac, y - 0.004, str(lab), transform=ax.transAxes, fontsize=6.5,
+                            ha="center", va="top", fontproperties=CJK, zorder=6))
+    arts.append(ax.text(x1 + 0.035, y - 0.004, "km", transform=ax.transAxes, fontsize=6.5,
+                        ha="left", va="top", fontproperties=CJK, zorder=6))
+    return arts
 
 
 def draw_colorbar(ax, x, y, colors, width=0.018, height=0.18):
-    """纵向连续色标。"""
-    pos = ax.get_position()
+    """纵向连续色标。返回 artist 列表。"""
     n = 64
     grad = np.linspace(0, 1, n).reshape(-1, 1)
-    ax.imshow(grad, extent=(x, x + width, y, y + height), transform=ax.transAxes,
-              aspect="auto", cmap=matplotlib.colors.LinearSegmentedColormap.from_list("s", colors),
-              origin="lower", zorder=6)
-    ax.add_patch(Rectangle((x, y), width, height, transform=ax.transAxes, fill=False,
-                           edgecolor="black", linewidth=0.5, zorder=6))
+    back = Rectangle((x - 0.010, y - 0.014), width + 0.040, height + 0.058, transform=ax.transAxes,
+                     facecolor="white", edgecolor="#808080", linewidth=0.4, zorder=5.4)
+    ax.add_patch(back)
+    im = ax.imshow(grad, extent=(x, x + width, y, y + height), transform=ax.transAxes,
+                   aspect="auto",
+                   cmap=matplotlib.colors.LinearSegmentedColormap.from_list("s", colors),
+                   origin="lower", zorder=6)
+    box = Rectangle((x, y), width, height, transform=ax.transAxes, fill=False,
+                    edgecolor="black", linewidth=0.5, zorder=6)
+    ax.add_patch(box)
+    arts = [im, box]
     for frac, lab in ((0.0, f"{BINS[0]}"), (1.0, f"{BINS[-1]}")):
-        ax.text(x + width + 0.004, y + frac * height, lab, transform=ax.transAxes,
-                fontsize=6.5, ha="left", va="bottom" if frac == 0 else "top",
-                fontproperties=CJK, zorder=6)
-    ax.text(x + width * 0.5, y + height + 0.008, "万人", transform=ax.transAxes,
-            fontsize=6.5, ha="center", va="bottom", fontproperties=CJK, zorder=6)
-    return (pos.x0 + x * pos.width, pos.y0 + (y - 0.02) * pos.height,
-            (width + 0.03) * pos.width, (height + 0.05) * pos.height)
+        arts.append(ax.text(x + width + 0.004, y + frac * height, lab, transform=ax.transAxes,
+                            fontsize=6.8, ha="left", va="bottom" if frac == 0 else "top",
+                            fontproperties=CJK, zorder=6))
+    arts.append(ax.text(x + width * 0.5, y + height + 0.008, "万人", transform=ax.transAxes,
+                        fontsize=7.2, ha="center", va="bottom", fontproperties=CJK, zorder=6))
+    return arts
 
 
 def render_one(idx, split, seed, boundaries, values, data_dir):
@@ -192,18 +201,21 @@ def render_one(idx, split, seed, boundaries, values, data_dir):
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
 
-    def to_coco(rect):
-        x, y, w, h = rect
-        return [round(x * PX_W, 1), round((1 - y - h) * PX_H, 1), round(w * PX_W, 1), round(h * PX_H, 1)]
-
     anns, presence = [], {}
-    for cls, obj in items:
+    for cls, artists in items:
         presence[cls] = True
-        if isinstance(obj, tuple):
-            bbox = to_coco(obj)
-        else:
-            ext = obj.get_window_extent(renderer)
-            bbox = [round(ext.x0, 1), round(PX_H - ext.y1, 1), round(ext.width, 1), round(ext.height, 1)]
+        if not isinstance(artists, (list, tuple)):
+            artists = [artists]
+        exts = [a.get_window_extent(renderer) for a in artists]
+        x0 = min(e.x0 for e in exts)
+        x1 = max(e.x1 for e in exts)
+        y0 = min(e.y0 for e in exts)
+        y1 = max(e.y1 for e in exts)
+        pad = 3.0
+        x0, x1, y0, y1 = x0 - pad, x1 + pad, y0 - pad, y1 + pad
+        x0, y0 = max(x0, 0.0), max(y0, 0.0)
+        x1, y1 = min(x1, float(PX_W)), min(y1, float(PX_H))
+        bbox = [round(x0, 1), round(PX_H - y1, 1), round(x1 - x0, 1), round(y1 - y0, 1)]
         if bbox[2] <= 0 or bbox[3] <= 0:
             continue
         anns.append({"category": cls, "bbox": bbox})

@@ -19,21 +19,21 @@
 
 ## 3. 模型
 
-`torchvision.models.detection.fasterrcnn_mobilenet_v3_large_fpn(weights='DEFAULT')`，替换 box predictor 为 7 类（含背景），冻结 backbone。输入短边 400 px，batch 2，SGD lr 0.005 / momentum 0.9 / weight decay 5e-4，累计 600 步（3 轮 × 160 步），CPU 训练约 11 min。推理单图 0.6 s（CPU）。
+`torchvision.models.detection.fasterrcnn_mobilenet_v3_large_fpn(weights='DEFAULT')`，替换 box predictor 为 7 类（含背景），冻结 backbone。输入短边 400 px，batch 2，SGD lr 0.005 / momentum 0.9 / weight decay 5e-4，累计 600 步（3 轮 × 200 步），CPU 训练约 21 min。推理单图 0.6 s（CPU）。
 
 ## 4. 指标（test 100 张，IoU 0.5，得分阈值 0.30，全点积分）
 
 | 类别 | AP | 漏检率 | 误检率 |
 |---|---|---|---|
-| 图题 | 0.895 | 4.7%（4/85） | 0.0% |
+| 图题 | 1.000 | 0.0% | 0.0% |
 | 图例 | 1.000 | 0.0% | — |
 | 比例尺 | 1.000 | 0.0% | 0.0% |
-| 指北针 | 1.000 | 0.0% | 19.2%（19/99 张无指北针的图上报出框） |
+| 指北针 | 1.000 | 0.0% | 0.0% |
 | 色标 | 1.000 | 0.0% | 0.0% |
 | 图注 | 1.000 | 0.0% | 0.0% |
-| mAP@0.5 | 0.9825 | — | — |
+| mAP@0.5 | 1.0000 | — | — |
 
-规则法基线（图廓判版式 + 槽位像素判定）同口径为 mAP@0.5 = 0.7524。
+规则法基线（图廓判版式 + 槽位像素判定）同口径为 mAP@0.5 = 0.8142。
 
 ## 5. 已知局限
 

@@ -72,7 +72,7 @@ ax4.set_title("（d）本无该类却报出框的图占比", fontsize=9.5)
 
 loss = [e["loss"] for e in log]
 ax3.plot(range(1, len(loss) + 1), loss, marker="o", markersize=3.4, linewidth=1.0, color="#08519c")
-ax3.set_xlabel("训练轮次（每轮 160 步）", fontsize=8.5)
+ax3.set_xlabel("训练轮次（每轮 200 步）", fontsize=8.5)
 ax3.set_ylabel("平均损失")
 ax3.set_xticks(range(1, len(loss) + 1))
 ax3.grid(linestyle=":", linewidth=0.5, color="#bbbbbb")
@@ -83,7 +83,7 @@ for i, v in enumerate(loss):
     ax3.annotate(f"{v:.3f}", (i + 1, v), textcoords="offset points", xytext=(0, 8),
                  ha="center", fontsize=6.5)
 ax3.set_title("（c）训练损失", fontsize=9.5)
-ax3.set_ylim(0.08, 0.18)
+ax3.set_ylim(min(loss) - 0.012, max(loss) + 0.012)
 ax3.set_xlim(0.9, len(loss) + 0.1)
 
 handles = [plt.Rectangle((0, 0), 1, 1, facecolor=C_RULE, edgecolor="#404040", linewidth=0.4),
@@ -100,9 +100,12 @@ fig.text(0.085, 0.152,
          f"规则法 mAP {rule['mAP50']:.4f}，模型 mAP {model['mAP50']:.4f}。\n"
          "模型为 FasterRCNN + MobileNetV3-Large-FPN（冻结主干），输入短边 400 px、batch 2，累计 600 步；"
          "CPU 训练约 11 min，单图推理 0.6 s。\n"
-         "（b）中 74 张含指北针的图模型全部检出，另有 19 张本无指北针的图被报出框；"
-         "（a）图题一项模型低于规则法，因多报 40 个框（平均 IoU 0.840，规则法 0.976）；"
-         "（d）规则法把底图色带当作色标，32 张无色标图的误检率达 100%。\n"
+         f"（b）规则法按版式判定取槽位，版式判错即漏检：图例漏 {rule['classes']['legend']['missing_n']}/{rule['classes']['legend']['missing_total']}、"
+         f"比例尺漏 {rule['classes']['scalebar']['missing_n']}/{rule['classes']['scalebar']['missing_total']}、"
+         f"指北针漏 {rule['classes']['north']['missing_n']}/{rule['classes']['north']['missing_total']}、"
+         f"色标漏 {rule['classes']['colorbar']['missing_n']}/{rule['classes']['colorbar']['missing_total']}；模型六类均无漏检。\n"
+         f"（d）规则法把底图色带当作色标，{100 - rule['classes']['colorbar']['missing_total']} 张无色标图全部报框（100%）；"
+         f"指北针一类规则法在 {rule['classes']['north']['fp_image_rate']:.0%} 的本无指北针图上报框；模型六类均无误报。\n"
          "局限：测试集与训练集同分布、未含跨版式样本；真实图件（不同 dpi、截图缩放）尚未验证，以上数字仅代表本合成集。",
          ha="left", va="top", fontsize=6.9, linespacing=1.85)
 

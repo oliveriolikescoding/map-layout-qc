@@ -8,3 +8,5 @@ build/
 docs/_*.png
 docs/_*.py
 fonts/
+data_probe/
+model_prev/

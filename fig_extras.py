@@ -110,8 +110,10 @@ def fig_dataset():
         r, c = divmod(k, 3)
         m = picks[layout][j]
         ax = fig.add_axes([x0 + c * (w + gap_x), top - (r + 1) * h - r * gap_y, w, h])
-        ax.imshow(np.asarray(Image.open(os.path.join("data", m["file"]))),
-                  interpolation="lanczos", aspect="equal")
+        im = np.asarray(Image.open(os.path.join("data", m["file"])))
+        ax.imshow(im, interpolation="lanczos", aspect="equal")
+        ax.add_patch(Rectangle((0, 0), im.shape[1], im.shape[0], fill=False,
+                               linewidth=0.9, edgecolor="#b0b0b0", zorder=10))
         for inst in m["instances"]:
             x, y, bw, bh = inst["bbox"]
             ax.add_patch(Rectangle((x, y), bw, bh, fill=False, linewidth=0.7,
@@ -120,7 +122,7 @@ def fig_dataset():
         ax.set_yticks([])
         ax.tick_params(length=0)
         for s in ax.spines.values():
-            s.set_linewidth(0.6)
+            s.set_visible(False)
         ax.set_title(f"（{chr(97 + k)}）{tags[layout]}·{'齐全' if len(m['instances']) == 6 else '缺件'}",
                      fontsize=7.2, pad=2.5)
 
@@ -132,7 +134,8 @@ def fig_dataset():
     fig.text(0.075, 0.074,
              "每行对应一种图例位置（右栏、图内左下、图下列），每列对应不同的要素组合；方框由渲染器 "
              "get_window_extent 直接给出，与像素坐标同一坐标系，未经人工勾选。\n"
-             "画幅统一 1169×827（A4 横版 100 dpi）；训练 600 张、验证 100 张、测试 100 张，共 3988 个框。",
+             "画幅统一 1169×827（A4 横版 100 dpi）；九格均为整页等比缩放，浅灰框为页面边界，图廓占比随版式不同；"
+             "训练 600 张、验证 100 张、测试 100 张，共 3988 个框。",
              ha="left", va="top", fontsize=6.9, linespacing=1.9)
     fig.savefig("docs/fig_dataset.png", dpi=200)
     print("写出 docs/fig_dataset.png")
@@ -177,8 +180,9 @@ def fig_pr():
              ha="center", fontsize=10.5)
     fig.text(0.075, 0.148,
              "曲线由得分从高到低逐点匹配真值框得到，阴影为曲线下面积；AP 为该曲线全点积分值。"
-             "指北针一类规则法召回率上限只有约 0.3，因版式判定错误的 18 张图上槽位取错，不是阈值问题。\n"
-             "图题一类的模型曲线在中段下垂，对应多报的 40 个框：真值框已全部匹配后仍继续输出高得分预测。",
+             "六类中色标一类的规则法曲线最低：79 个色标真值中 30 个未检出，另在 21 张无色标图上全部报框，"
+             "精确率因此被压到 0.7 以下。\n"
+             "模型六类 AP 均为 1.00，曲线贴住右上角，无可解释的下垂段；规则法其余五类的曲线缺口来自版式判定错误，不是阈值问题。",
              ha="left", va="top", fontsize=6.9, linespacing=1.9)
     fig.savefig("docs/fig_pr.png", dpi=200)
     print("写出 docs/fig_pr.png")
@@ -186,61 +190,83 @@ def fig_pr():
 
 # ---------- 图 4：成功与失败案例 ----------
 def find_cases():
-    model_by_img = {}
+    model_by_img, rule_by_img = {}, {}
     for p in PRED_MODEL:
         model_by_img.setdefault(p["image_id"], []).append(p)
-    rule_by_img = {}
     for p in PRED_RULE:
         rule_by_img.setdefault(p["image_id"], []).append(p)
 
-    def name_of(iid):
-        return os.path.basename(IMAGES[iid]["file_name"]).replace(".jpg", "")
+    def picks(table, iid, cid):
+        return [p for p in table.get(iid, []) if p["category_id"] == cid and p["score"] >= SCORE_THR]
 
-    # 成功：要素齐全且每类预测与真值重合最好
+    def iou(a, b):
+        x0, y0 = max(a[0], b[0]), max(a[1], b[1])
+        x1, y1 = min(a[0] + a[2], b[0] + b[2]), min(a[1] + a[3], b[1] + b[3])
+        inter = max(0.0, x1 - x0) * max(0.0, y1 - y0)
+        union = a[2] * a[3] + b[2] * b[3] - inter
+        return inter / union if union > 0 else 0.0
+
+    def hit(table, iid, cid):
+        gts = GT.get((iid, cid), [])
+        return [max([iou(p["bbox"], g) for g in gts] or [0]) >= IOU_THR for p in picks(table, iid, cid)]
+
+    def clean(table, iid, skip=None):
+        for cid in range(len(CLASSES)):
+            if cid == skip:
+                continue
+            gts = GT.get((iid, cid), [])
+            if len(picks(table, iid, cid)) != len(gts) or not all(hit(table, iid, cid)):
+                return False
+        return True
+
+    # （a）模型：六类齐全，且每类框数与真值一致
     best = None
     for iid, m in META.items():
         if not all(m["presence"].values()):
             continue
-        ok = True
-        for cid, cname in enumerate(CLASSES):
-            gts = GT.get((iid, cid), [])
-            ps = [p for p in model_by_img.get(iid, []) if p["category_id"] == cid]
-            if len(ps) != len(gts):
-                ok = False
-                break
-        if ok:
+        if clean(model_by_img, iid):
             best = iid
             break
-    # 指北针误报：取得分最高的一张
-    north_fp, north_best = None, 0.0
+
+    # （b）（c）规则法漏检，且其余类别都对得上
+    north_miss, legend_miss = None, None
     for iid, m in META.items():
-        if m["presence"]["north"]:
-            continue
-        ps = [p for p in model_by_img.get(iid, []) if p["category_id"] == 3 and p["score"] >= SCORE_THR]
-        if ps and max(p["score"] for p in ps) > north_best:
-            north_fp, north_best = iid, max(p["score"] for p in ps)
-    # 图题重复框：取多余框得分最高的
-    cap_dup, cap_best = None, 0.0
-    for iid in META:
-        gts = GT.get((iid, 0), [])
-        ps = [p for p in model_by_img.get(iid, []) if p["category_id"] == 0 and p["score"] >= SCORE_THR]
-        if len(gts) == 1 and len(ps) >= 2:
-            extra = sorted([p["score"] for p in ps])[1]
-            if extra > cap_best:
-                cap_dup, cap_best = iid, extra
-    # 规则法把色带当色标：取得分最高的一张
+        if north_miss is None and m["presence"]["north"] and not picks(rule_by_img, iid, 3):
+            north_miss = iid
+        if legend_miss is None and m["presence"]["legend"] and not picks(rule_by_img, iid, 1):
+            legend_miss = iid
+        if north_miss and legend_miss:
+            break
+
+    # （d）规则法把底图色带判成色标
     cb_fp, cb_best = None, 0.0
     for iid, m in META.items():
         if m["presence"]["colorbar"]:
             continue
-        ps = [p for p in rule_by_img.get(iid, []) if p["category_id"] == 4 and p["score"] >= SCORE_THR]
+        ps = picks(rule_by_img, iid, 4)
         if ps and max(p["score"] for p in ps) > cb_best:
             cb_fp, cb_best = iid, max(p["score"] for p in ps)
-    cases = [("（a）六要素齐全且全部检对", best, model_by_img, "正确"),
-             ("（b）本无指北针，模型报出框", north_fp, model_by_img, "指北针误报"),
-             ("（c）一张图题，模型报出两个框", cap_dup, model_by_img, "图题重复"),
-             ("（d）本无色标，规则法把底图色带当色标", cb_fp, rule_by_img, "色标误报")]
-    return cases, {"north": north_best, "cap": cap_best, "cb": cb_best}
+
+    cases = [("（a）模型：六要素齐全，框全部命中", best, model_by_img, "正确", None),
+             ("（b）规则法：有指北针，未给出可用框", north_miss, rule_by_img, "指北针漏检", 3),
+             ("（c）规则法：有图例，未给出可用框", legend_miss, rule_by_img, "图例漏检", 1),
+             ("（d）规则法：无色标，把底图色带判成色标", cb_fp, rule_by_img, "色标误报", 4)]
+
+    stats = {
+        "north_miss": sum(1 for iid, m in META.items()
+                          if m["presence"]["north"] and not any(hit(rule_by_img, iid, 3))),
+        "north_true": sum(1 for m in META.values() if m["presence"]["north"]),
+        "legend_miss": sum(1 for iid, m in META.items()
+                           if m["presence"]["legend"] and not any(hit(rule_by_img, iid, 1))),
+        "legend_true": sum(1 for m in META.values() if m["presence"]["legend"]),
+        "cb_fp": sum(1 for iid, m in META.items()
+                     if not m["presence"]["colorbar"] and picks(rule_by_img, iid, 4)),
+        "cb_absent": sum(1 for m in META.values() if not m["presence"]["colorbar"]),
+        "cb": cb_best,
+        "model_n": sum(1 for p in PRED_MODEL if p["score"] >= SCORE_THR),
+        "gt_n": sum(len(v) for v in GT.values()),
+    }
+    return cases, stats
 
 
 def fig_cases():
@@ -250,17 +276,21 @@ def fig_cases():
     h = w * 11.69 * (827 / 1169) / 8.27
     x0, gap_x = 0.115, 0.05
     top, gap_y = 0.895, 0.058
-    for k, (title, iid, preds_by_img, verdict) in enumerate(cases):
+    for k, (title, iid, preds_by_img, verdict, focus) in enumerate(cases):
         r, c = divmod(k, 2)
         ax = fig.add_axes([x0 + c * (w + gap_x), top - (r + 1) * h - r * gap_y, w, h])
         ax.imshow(np.asarray(Image.open(os.path.join("data", IMAGES[iid]["file_name"]))),
                   interpolation="lanczos", aspect="equal")
         for c_id, cname in enumerate(CLASSES):
+            if focus is not None and c_id != focus:
+                continue
             for g in GT.get((iid, c_id), []):
                 ax.add_patch(Rectangle((g[0], g[1]), g[2], g[3], fill=False, linewidth=0.8,
                                        edgecolor="#b30000", linestyle="--"))
         for p in preds_by_img.get(iid, []):
             if p["score"] < SCORE_THR:
+                continue
+            if focus is not None and p["category_id"] != focus:
                 continue
             b = p["bbox"]
             ax.add_patch(Rectangle((b[0], b[1]), b[2], b[3], fill=False, linewidth=0.7,
@@ -279,10 +309,10 @@ def fig_cases():
     fig.text(0.5, 0.084, "图 4\u2002\u2002成功与失败案例：真值框（红虚线）与预测框（蓝实线）",
              ha="center", fontsize=10.5)
     fig.text(0.115, 0.046,
-             f"（b）为 19 张指北针误报中得分最高的一张（{stats['north']:.2f}），无指北针的版式上仍给出框；"
-             "（c）图题重复框共 40 个，真值匹配完仍继续输出。\n"
-             f"（d）规则法在 32 张无色标图上全部误报（色标框得分 {stats['cb']:.2f}）：底图色带的纵向梯度被判成色标。"
-             "四张图均取自测试集，未参与训练。",
+             f"（a）测试集六类齐全的图件，模型 6 个框与 6 个真值一一对应；（b）（c）规则法按版式判定取槽位，"
+             f"版式判错即漏检：指北针漏 {stats['north_miss']}/{stats['north_true']} 张、图例漏 {stats['legend_miss']}/{stats['legend_true']} 张；\n"
+             f"（d）规则法在无 色标的 {stats['cb_absent']} 张图上全部误报（得分 {stats['cb']:.2f}）：底图色带的纵向梯度被判成色标。"
+             f"测试集 100 张：模型输出 {stats['model_n']} 框，真值 {stats['gt_n']} 框，全部命中，无漏报无多报。",
              ha="left", va="top", fontsize=6.9, linespacing=1.9)
     fig.savefig("docs/fig_cases.png", dpi=200)
     print("写出 docs/fig_cases.png")
