@@ -2,7 +2,7 @@
 
 合成数据训练的地图图件要素检测器。输入一张图件图像，输出图题、图例、比例尺、指北针、色标、图注六类要素的位置框与置信度，并判断版式中声明应有、实际缺失的要素。
 
-当前状态：数据生成与标注管线可跑，800 张图像与 3988 个框已生成并自检通过（train 600 / val 100 / test 100）；规则法基线、检测器训练与评估尚未写入本仓。
+当前状态：数据、规则法基线、检测器与评测均已跑通。800 张合成图件（train 600 / val 100 / test 100）、3988 个框；测试集上规则法 mAP@0.5 = 0.7524，FasterRCNN（MobileNetV3-Large-FPN，冻结主干，累计 600 步）mAP@0.5 = 0.9825。
 
 ## 一、为什么是合成数据
 
@@ -52,12 +52,65 @@ python check_data.py train
 
 训练集各类出现率：图题 88.7%、图例 100%、比例尺 86.5%、指北针 80.3%、色标 68.0%、图注 74.8%，与第二节的设定值一致。逐类明细见 `docs/data_stats.csv`。
 
-## 五、已知局限
+## 五、训练与评测
 
-1. 合成域与真实图件存在差异：真实图件来自不同 dpi、不同制图软件与截图缩放，检测器在域外会掉分，需用真实图件单独验证并如实报告。
-2. 字体：本机 `simsun.ttc` 在 matplotlib 3.11.2 下于 ≥9.5 pt 不输出汉字（同一路径下 6.5–8 pt 正常），本仓统一改用华文宋体 `STSONG.TTF`。该现象未在其他机器验证。
-3. 色标与图例同在图廓内右侧时，色标的数值标注与底图色块相邻，框可能部分落在图廓外沿，训练时按原始框使用，不做裁剪。
+```bash
+python derive_slots.py              # 由训练集统计三种版式的槽位，写 slots.json
+python rule_baseline.py --split test --out build/preds_rule_test.json
+python eval.py --pred build/preds_rule_test.json --split test --out build/eval_rule_test.json
 
-## 六、依赖
+python detect.py --train --epochs 3 --limit 600 --max-iters 160 --batch 2 --size 400 --resume --model-dir model
+python detect.py --infer --split test --weights model/best.pt --out build/preds_model_test.json
+python eval.py --pred build/preds_model_test.json --split test --out build/eval_model_test.json
+python figs.py                      # 出 docs/fig_results.png（A4 横版、200 dpi）
+```
 
-`matplotlib`、`numpy`、`fontTools`（仅用于排查字体，生成流程不依赖）、`torch` 与 `torchvision`（训练用）。当前机器版本：matplotlib 3.11.2、numpy 2.5.5、torch 2.15.0+cpu、torchvision 0.29.2+cpu。
+出图字体由 `fontkit.py` 准备：从 `simsun.ttc` 抽出字面并删掉内嵌点阵表（EBLC/EBDT）后注册，`figs.py` 调 `fontkit.setup()` 启用 `["Times New Roman", "SimSun"]` 逐字回退，汉字宋体、数字与西文 Times。
+
+规则法：先用图廓线判定三种版式，再在 `slots.json` 的槽位内按像素结构判断要素有无（文字看暗像素密度、图例看色块计数、比例尺看长暗条、色标看纵向明度梯度、指北针看暗像素占比），槽位命中即按槽位框输出。
+
+模型：`fasterrcnn_mobilenet_v3_large_fpn(weights='DEFAULT')`，换成 6 类头，冻结 backbone 前段；输入短边 400 px，batch 2，SGD lr 0.005、momentum 0.9，累计 600 步（每轮 160 步）。
+
+## 六、结果（测试集 100 张，IoU 0.5，得分阈值 0.30）
+
+| 类别 | 真值框 | 规则法 AP | 模型 AP | 规则法漏检率 | 模型漏检率 |
+|---|---|---|---|---|---|
+| 图题 caption | 85 | 1.000 | 0.895 | 0.0% | 4.7% |
+| 图例 legend | 100 | 0.790 | 1.000 | 21.0% | 0.0% |
+| 比例尺 scalebar | 88 | 0.614 | 1.000 | 38.6% | 0.0% |
+| 指北针 north | 74 | 0.297 | 1.000 | 70.3% | 0.0% |
+| 色标 colorbar | 79 | 0.814 | 1.000 | 0.0% | 0.0% |
+| 图注 note | 75 | 1.000 | 1.000 | 0.0% | 0.0% |
+| **mAP@0.5** | 501 | **0.7524** | **0.9825** | — | — |
+
+- 规则法在版式判定上对 100 张测试图判对 82 张（`right` 33、`inside` 27、`below` 22 张判对），判错 18 张，指北针 AP 因此只有 0.297。
+- 模型色标缺口的漏检率为 0，但指北针在空中图像上的误检率为 19.2%（19/99 张无指北针的图上报出了框）。
+- 规则法在色标上表现为高召回低精度：32 张本无色标的图全部被报出框（误检率 100%），原因是从底图色带中找到了纵向明度梯度。
+- 训练耗时：600 步约 11 min（CPU，1.4–1.5 s/步）；单图推理 0.6 s。损失从 0.164 降到 0.094。
+- 图 = `docs/fig_results.png`，代码 = `eval.py`（自实现全点积分 AP 与缺件漏检率）。
+
+## 六之二、图件
+
+四张图均由脚本生成，A4 横版、200 dpi，`fontkit.setup()` 统一字体（汉字宋体、数字与西文 Times New Roman）。
+
+| 文件 | 内容 | 生成脚本 |
+|---|---|---|
+| `docs/fig_dataset.png` | 3×3 测试样例网格，三种图例版式 × 要素齐全/缺件，框按类着色 | `fig_extras.py` |
+| `docs/fig_results.png` | 每类 AP、漏检率、误检率、训练损失四栏 | `figs.py` |
+| `docs/fig_pr.png` | 六类 PR 曲线，规则法（灰虚线）与模型（蓝实线）并列 | `fig_extras.py` |
+| `docs/fig_cases.png` | 成功与失败案例：真值（红虚线）与预测（蓝实线） | `fig_extras.py` |
+
+```bash
+python figs.py && python fig_extras.py
+```
+
+## 七、已知局限
+
+1. 测试集与训练集版式分布一致，没有跨版式样本：三种图例位置在训练集都已出现，模型实际是在同分布上评测，换一种版式（图例居中、比例尺竖排）未验证。
+2. 合成域与真实图件存在差异：真实图件来自不同 dpi、不同制图软件与截图缩放，检测器在域外会掉分，需用真实图件单独验证并如实报告。
+3. 字体：本机 `simsun.ttc` 带内嵌点阵表（EBLC/EBDT），matplotlib 3.11.2 在 ≥9.5 pt 时不输出汉字；`fontkit.py` 抽出字面并删点阵表后恢复正常。该现象未在其他机器验证，换机器需重跑 `fontkit.ensure_simsun()`。
+4. 色标与图例同在图廓内右侧时，色标的数值标注与底图色块相邻，框可能部分落在图廓外沿，训练时按原始框使用，不做裁剪。
+
+## 八、依赖
+
+`matplotlib`、`numpy`、`scipy`、`Pillow`、`torch` 与 `torchvision`。当前机器版本：matplotlib 3.11.2、numpy 2.5.5、scipy 1.18.1、torch 2.15.0+cpu、torchvision 0.29.2+cpu。
