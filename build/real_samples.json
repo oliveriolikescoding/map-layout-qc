@@ -1,17 +1,13 @@
 {
  "thr": 0.3,
- "infer_short_side": 640,
- "note": "训练域为合成图件（宋体正文、固定 1169×827、图廓占比固定）；真实图件分辨率 3507–4320 px、黑体、拼图版式、图题与图注字号自定。模型能稳检图例与指北针，图题/图注多被拆成两框或低于 0.3 阈值，比例尺全部漏检。说明域外泛化有限。",
+ "settings": {
+  "single_640": "单图推理，短边 640，旧混域前模型 model/best.pt",
+  "tiled2_merge_400": "整图 + 2×2 重叠分块，短边 400，同类别 NMS 0.45，图题/图注重叠合并；模型 model_mix/best.pt（合成 800 + 真图风格 300 混训）"
+ },
+ "note": "真实图件与合成域差距集中在三点：字号相对更小、字体为黑体、拼图版式。域随机化增训（黑体/多行图注/镇度刻度）在单图推理上没有改善，分块推理把大图放大到训练尺度后才找回比例尺、指北针与部分图题；图注仍漏、图题仍可能只覆盖片段。",
  "samples": [
   {
    "name": "sichuan",
-   "file": "四川人口图3.png",
-   "size": [
-    3507,
-    2481
-   ],
-   "infer_short_side": 640,
-   "n_boxes": 2,
    "expected": [
     "caption",
     "legend",
@@ -19,43 +15,43 @@
     "north",
     "note"
    ],
-   "hit": {
-    "caption": false,
-    "legend": true,
-    "scalebar": false,
-    "north": true,
-    "note": false
+   "single_640": {
+    "hit": {
+     "caption": false,
+     "legend": true,
+     "scalebar": false,
+     "north": true,
+     "note": false
+    },
+    "best": {
+     "caption": null,
+     "legend": 0.9718,
+     "scalebar": null,
+     "north": 0.9786,
+     "note": null
+    },
+    "n_boxes": 2
    },
-   "scores": {
-    "caption": [],
-    "legend": [
-     0.9718
-    ],
-    "scalebar": [],
-    "north": [
-     0.9786
-    ],
-    "note": []
-   },
-   "false_positives": {},
-   "desc": "单幅专题图，分类图例（无连续色标）；图题居中，图注两行；比例尺为深蓝黑分段条",
-   "at_400": {
-    "n_boxes": 2,
-    "classes": [
-     "legend",
-     "north"
-    ]
+   "tiled2_merge_400": {
+    "hit": {
+     "caption": false,
+     "legend": true,
+     "scalebar": true,
+     "north": true,
+     "note": false
+    },
+    "best": {
+     "caption": null,
+     "legend": 0.9606,
+     "scalebar": 0.3988,
+     "north": 0.8707,
+     "note": null
+    },
+    "n_boxes": 4
    }
   },
   {
    "name": "life",
-   "file": "life_circle_map.png",
-   "size": [
-    4320,
-    2700
-   ],
-   "infer_short_side": 640,
-   "n_boxes": 0,
    "expected": [
     "caption",
     "legend",
@@ -63,77 +59,79 @@
     "north",
     "note"
    ],
-   "hit": {
-    "caption": false,
-    "legend": false,
-    "scalebar": false,
-    "north": false,
-    "note": false
+   "single_640": {
+    "hit": {
+     "caption": false,
+     "legend": false,
+     "scalebar": false,
+     "north": false,
+     "note": false
+    },
+    "best": {
+     "caption": null,
+     "legend": null,
+     "scalebar": null,
+     "north": null,
+     "note": null
+    },
+    "n_boxes": 0
    },
-   "scores": {
-    "caption": [],
-    "legend": [],
-    "scalebar": [],
-    "north": [],
-    "note": []
-   },
-   "false_positives": {},
-   "desc": "三栏拼图（地图+柱状+条形），面板标题 (a)(b)(c)；图题居中、图注三行；比例尺在左下图内",
-   "at_400": {
-    "n_boxes": 6,
-    "classes": [
-     "caption",
-     "legend",
-     "note"
-    ]
+   "tiled2_merge_400": {
+    "hit": {
+     "caption": true,
+     "legend": true,
+     "scalebar": true,
+     "north": true,
+     "note": false
+    },
+    "best": {
+     "caption": 0.7797,
+     "legend": 0.7424,
+     "scalebar": 0.8428,
+     "north": 0.9151,
+     "note": null
+    },
+    "n_boxes": 6
    }
   },
   {
    "name": "ndvi",
-   "file": "ndvi_map.png",
-   "size": [
-    3507,
-    2481
-   ],
-   "infer_short_side": 640,
-   "n_boxes": 5,
    "expected": [
     "caption",
     "legend",
     "scalebar",
     "note"
    ],
-   "hit": {
-    "caption": true,
-    "legend": true,
-    "scalebar": false,
-    "note": true
+   "single_640": {
+    "hit": {
+     "caption": true,
+     "legend": true,
+     "scalebar": false,
+     "note": true
+    },
+    "best": {
+     "caption": 0.4568,
+     "legend": 0.4839,
+     "scalebar": null,
+     "note": 0.5677
+    },
+    "n_boxes": 5
    },
-   "scores": {
-    "caption": [
-     0.4568,
-     0.3414
-    ],
-    "legend": [
-     0.4839,
-     0.3648
-    ],
-    "scalebar": [],
-    "note": [
-     0.5677
-    ]
-   },
-   "false_positives": {},
-   "desc": "三栏拼图（两幅栅格+条形），面板图例两处；图题居中、图注四行；比例尺在图内左下",
-   "at_400": {
-    "n_boxes": 5,
-    "classes": [
-     "caption",
-     "legend",
-     "note"
-    ]
+   "tiled2_merge_400": {
+    "hit": {
+     "caption": true,
+     "legend": true,
+     "scalebar": false,
+     "note": false
+    },
+    "best": {
+     "caption": 0.572,
+     "legend": 0.8702,
+     "scalebar": null,
+     "note": null
+    },
+    "n_boxes": 3
    }
   }
- ],
- "sensitivity": "短边 400（训练尺度）与 640 结果差异明显：life 在 400 下出 6 框但位置错、有重复，640 下 0 框；说明分辨率与合成域的尺度不匹配，不能靠单一推理尺寸兜住。"
+ ]
 }

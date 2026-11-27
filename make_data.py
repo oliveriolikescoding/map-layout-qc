@@ -22,7 +22,10 @@ import numpy as np
 from matplotlib.font_manager import FontProperties
 from matplotlib.patches import Polygon, Rectangle
 
-CJK = FontProperties(fname=r"C:\Windows\Fonts\STSONG.TTF")  # 华文宋体；本机 simsun.ttc 在 ≥9.5pt 无汉字输出
+CJK = FontProperties(fname=r"C:\Windows\Fonts\STSONG.TTF")
+HEI = FontProperties(fname=r"C:\Windows\Fonts\simhei.ttf")
+HEI_B = FontProperties(fname=r"C:\Windows\Fonts\simhei.ttf", weight="bold")
+YAHEI = FontProperties(fname=r"C:\Windows\Fonts\msyh.ttc")  # 华文宋体；本机 simsun.ttc 在 ≥9.5pt 无汉字输出
 DPI = 100
 FIG_W, FIG_H = 11.69, 8.27          # A4 横版，英寸
 PX_W, PX_H = int(FIG_W * DPI), int(FIG_H * DPI)
@@ -66,7 +69,7 @@ def bin_index(v):
     return len(BINS) - 2
 
 
-def draw_north_arrow(ax, x, y, h):
+def draw_north_arrow(ax, x, y, h, font=CJK):
     """标准指北针：细长三角（左半黑、右半白）+ 短竖杆 + 顶部 N。返回 artist 列表。"""
     tip = y + h * 0.82
     base = y + h * 0.18
@@ -80,11 +83,11 @@ def draw_north_arrow(ax, x, y, h):
     for art in (left, right, stem):
         ax.add_patch(art)
     txt = ax.text(x, tip + h * 0.04, "N", transform=ax.transAxes, fontsize=7.2,
-                  ha="center", va="bottom", fontproperties=CJK, zorder=7)
+                  ha="center", va="bottom", fontproperties=font, zorder=7)
     return [left, right, stem, txt]
 
 
-def draw_scalebar(ax, x, y, lon_span_deg, km_per_deg, length_km, labels=(0, 100, 200)):
+def draw_scalebar(ax, x, y, lon_span_deg, km_per_deg, length_km, labels=(0, 100, 200), font=CJK):
     """双段比例尺，坐标用 axes fraction。返回 artist 列表。"""
     span = length_km / (km_per_deg * lon_span_deg)  # 目标长度占图幅宽度的比例
     x1 = x + span
@@ -97,13 +100,13 @@ def draw_scalebar(ax, x, y, lon_span_deg, km_per_deg, length_km, labels=(0, 100,
         ax.add_patch(arts[-1])
     for frac, lab in zip((x, x + (x1 - x) / 2, x1), labels):
         arts.append(ax.text(frac, y - 0.004, str(lab), transform=ax.transAxes, fontsize=6.5,
-                            ha="center", va="top", fontproperties=CJK, zorder=6))
+                            ha="center", va="top", fontproperties=font, zorder=6))
     arts.append(ax.text(x1 + 0.035, y - 0.004, "km", transform=ax.transAxes, fontsize=6.5,
-                        ha="left", va="top", fontproperties=CJK, zorder=6))
+                        ha="left", va="top", fontproperties=font, zorder=6))
     return arts
 
 
-def draw_colorbar(ax, x, y, colors, width=0.018, height=0.18):
+def draw_colorbar(ax, x, y, colors, width=0.018, height=0.18, font=CJK):
     """纵向连续色标。返回 artist 列表。"""
     n = 64
     grad = np.linspace(0, 1, n).reshape(-1, 1)
@@ -121,14 +124,27 @@ def draw_colorbar(ax, x, y, colors, width=0.018, height=0.18):
     for frac, lab in ((0.0, f"{BINS[0]}"), (1.0, f"{BINS[-1]}")):
         arts.append(ax.text(x + width + 0.004, y + frac * height, lab, transform=ax.transAxes,
                             fontsize=6.8, ha="left", va="bottom" if frac == 0 else "top",
-                            fontproperties=CJK, zorder=6))
+                            fontproperties=font, zorder=6))
     arts.append(ax.text(x + width * 0.5, y + height + 0.008, "万人", transform=ax.transAxes,
-                        fontsize=7.2, ha="center", va="bottom", fontproperties=CJK, zorder=6))
+                        fontsize=7.2, ha="center", va="bottom", fontproperties=font, zorder=6))
     return arts
 
 
-def render_one(idx, split, seed, boundaries, values, data_dir, variant="none"):
+NOTE_TEXT = ("边界取自 DataV.GeoAtlas，仅作空间参照，非法定界线；人口为 2023 年常住人口口径，"
+             "单位万人；分级为自然间断点法，共 6 档；投影为地理坐标，比例尺按中心纬度换算；"
+             "标注点为要素内部点，本图为示意性专题图，无审图号。")
+
+
+def render_one(idx, split, seed, boundaries, values, data_dir, variant="none", style="base"):
     rnd = random.Random(seed * 1000 + idx)
+    real = style == "real"
+    font = (HEI if rnd.random() < 0.6 else CJK) if real else CJK
+    leg_fs = rnd.uniform(7.2, 8.4) if real else 7.0
+    cap_fs = rnd.uniform(9.0, 11.0) if real else 9.5
+    cap_bold = real and rnd.random() < 0.55
+    note_fs = rnd.uniform(6.0, 7.0) if real else 7.2
+    note_lines = rnd.choice([2, 3]) if real else 1
+    jpeg_q = rnd.randint(78, 92) if real else 92
     ramp = rnd.choice(RAMPS)
     legend_pos = rnd.choice(["right", "inside", "below"])
     if variant == "inside_r":
@@ -148,7 +164,6 @@ def render_one(idx, split, seed, boundaries, values, data_dir, variant="none"):
 
     fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=DPI)
     ax = fig.add_axes(axrect)
-    ax.set_xticks([]); ax.set_yticks([])
     for s in ax.spines.values():
         s.set_linewidth(0.8)
     mid_lat = 30.6
@@ -160,6 +175,15 @@ def render_one(idx, split, seed, boundaries, values, data_dir, variant="none"):
         for ring in rings:
             ax.add_patch(Polygon(ring, closed=True, facecolor=c, edgecolor="#404040", linewidth=0.4))
     ax.set_xlim(97.3, 108.6); ax.set_ylim(26.0, 34.4)
+    if real:  # 真实图件通常带经纬度刻度与度符号
+        ax.set_xticks([98, 100, 102, 104, 106, 108])
+        ax.set_xticklabels([f"{v}°" for v in [98, 100, 102, 104, 106, 108]],
+                           fontsize=6.5, fontproperties=font)
+        ax.set_yticks([26, 28, 30, 32, 34])
+        ax.set_yticklabels([f"{v}°" for v in [26, 28, 30, 32, 34]],
+                           fontsize=6.5, fontproperties=font)
+    else:
+        ax.set_xticks([]); ax.set_yticks([])
 
     handles = [Rectangle((0, 0), 1, 1, facecolor=ramp[i], edgecolor="#404040", linewidth=0.3)
                for i in range(6)]
@@ -167,32 +191,36 @@ def render_one(idx, split, seed, boundaries, values, data_dir, variant="none"):
 
     if legend_pos == "right":
         leg = ax.legend(handles, labels, loc="center left", bbox_to_anchor=(1.02, 0.5),
-                        fontsize=7.0, frameon=True, title="人口（万人）",
-                        prop=CJK, title_fontproperties=CJK, handlelength=1.4, handleheight=1.1)
+                        fontsize=leg_fs, frameon=True, title="人口（万人）",
+                        prop=font, title_fontproperties=font, handlelength=1.4, handleheight=1.1)
     elif legend_pos == "inside":
         loc = "lower right" if variant == "inside_r" else "lower left"
-        leg = ax.legend(handles, labels, loc=loc, fontsize=7.0, frameon=True,
-                        framealpha=1.0, prop=CJK, handlelength=1.4, handleheight=1.1)
+        leg = ax.legend(handles, labels, loc=loc, fontsize=leg_fs, frameon=True,
+                        framealpha=1.0, prop=font, handlelength=1.4, handleheight=1.1)
     else:
         leg = ax.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, -0.05),
-                        fontsize=7.0, frameon=True, ncol=3, prop=CJK,
+                        fontsize=leg_fs, frameon=True, ncol=3, prop=font,
                         handlelength=1.4, handleheight=1.1)
 
     items = []  # (class, artist_or_rect)
     items.append(("legend", leg))
 
     if has_caption:
+        cap_font = HEI_B if cap_bold else font
         t = fig.text(0.5, 0.055, f"图 {idx + 1}\u2002\u2002四川省常住人口分级设色（合成样本）",
-                     fontsize=9.5, ha="center", va="bottom", fontproperties=CJK)
+                     fontsize=cap_fs, ha="center", va="bottom", fontproperties=cap_font)
         items.append(("caption", t))
     if has_note:
-        t = fig.text(0.06, 0.014,
-                     "边界取自 DataV.GeoAtlas（非法定界线）；人口为 2023 年常住人口口径，单位万人；"
-                     "分级为自然间断点法，共 6 档。",
-                     fontsize=7.2, ha="left", va="bottom", fontproperties=CJK, wrap=True)
+        if note_lines == 1:
+            note_txt = NOTE_TEXT
+        else:
+            step = (len(NOTE_TEXT) + note_lines - 1) // note_lines
+            note_txt = "\n".join(NOTE_TEXT[i:i + step] for i in range(0, len(NOTE_TEXT), step))
+        t = fig.text(0.06, 0.014, note_txt, fontsize=note_fs, ha="left", va="bottom",
+                     fontproperties=font, wrap=False, linespacing=1.45)
         items.append(("note", t))
     if has_north:
-        items.append(("north", draw_north_arrow(ax, 0.945, 0.905, 0.055)))
+        items.append(("north", draw_north_arrow(ax, 0.945, 0.905, 0.055, font=font)))
     if has_scalebar:
         km_per_deg = 111.32 * math.cos(math.radians(mid_lat))
         lon_span = 108.6 - 97.3
@@ -200,9 +228,9 @@ def render_one(idx, split, seed, boundaries, values, data_dir, variant="none"):
             sb_x = 0.035 if variant == "inside_r" else 0.62
         else:
             sb_x = 0.035
-        items.append(("scalebar", draw_scalebar(ax, sb_x, 0.060, lon_span, km_per_deg, 200)))
+        items.append(("scalebar", draw_scalebar(ax, sb_x, 0.060, lon_span, km_per_deg, 200, font=font)))
     if has_colorbar:
-        items.append(("colorbar", draw_colorbar(ax, 0.795, 0.42, ramp)))
+        items.append(("colorbar", draw_colorbar(ax, 0.795, 0.42, ramp, font=font)))
 
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
@@ -229,7 +257,7 @@ def render_one(idx, split, seed, boundaries, values, data_dir, variant="none"):
     img_rel = f"images/{split}_{idx:04d}.jpg"
     os.makedirs(os.path.join(data_dir, "images"), exist_ok=True)
     os.makedirs(os.path.join(data_dir, "meta"), exist_ok=True)
-    fig.savefig(os.path.join(data_dir, img_rel), dpi=DPI, pil_kwargs={"quality": 92})
+    fig.savefig(os.path.join(data_dir, img_rel), dpi=DPI, pil_kwargs={"quality": jpeg_q})
     plt.close(fig)
 
     meta = {
@@ -238,7 +266,7 @@ def render_one(idx, split, seed, boundaries, values, data_dir, variant="none"):
         "width": PX_W, "height": PX_H,
         "split": split,
         "layout": {"legend_pos": "inside_r" if variant == "inside_r" else legend_pos,
-                  "ramp": RAMPS.index(ramp)},
+                  "ramp": RAMPS.index(ramp), "style": style},
         "presence": {cls: presence.get(cls, False) for cls in CLASSES},
         "instances": anns,
     }
@@ -280,13 +308,14 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--variant", default="none")
+    ap.add_argument("--style", default="base")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.abspath(__file__))
     boundaries = load_boundaries(os.path.join(root, "data", "raw", "四川省.geojson"))
     values = load_values(os.path.join(root, "data", "raw", "四川人口.csv"))
 
-    metas = [render_one(args.start + i, args.split, args.seed, boundaries, values, args.out, args.variant)
+    metas = [render_one(args.start + i, args.split, args.seed, boundaries, values, args.out, args.variant, args.style)
              for i in range(args.n)]
     n_img, n_ann = write_coco(args.out, args.split)
     print(f"渲染 {len(metas)} 张 → {args.out}；{args.split}.json 汇总 {n_img} 图 / {n_ann} 框")

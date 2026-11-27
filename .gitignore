@@ -10,9 +10,14 @@ build/*
 !build/eval_cross_rule.json
 !build/eval_cross_model.json
 !build/eval_cross.json
+!build/eval_mix_test.json
+!build/eval_mix_cross.json
 !build/real_samples.json
 docs/_*.png
 docs/_*.py
 fonts/
 data_probe/
 model_prev/
+data_real/
+data_mix/
+model_mix/

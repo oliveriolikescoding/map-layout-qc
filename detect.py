@@ -174,6 +174,89 @@ def infer_image(args):
         print("  ", d["category"], d["score"], d["bbox"])
 
 
+@torch.no_grad()
+def infer_tiles(args):
+    """分块推理：整图 + k×k 重叠切块，各自缩到短边 size，映射回原图后按类做 NMS 合并。
+    用于分辨率远大于训练域的图件（多面板拼图、A4 大图）。"""
+    ckpt = torch.load(args.weights, map_location="cpu")
+    model = build_model(False)
+    model.load_state_dict(ckpt["model"])
+    model.eval()
+    size = args.infer_size or ckpt["size"]
+    img = Image.open(args.image).convert("RGB")
+    w0, h0 = img.size
+    k = max(1, args.tiles)
+    boxes, labels, scores = [], [], []
+
+    def run(crop, ox, oy):
+        sf = size / min(crop.size)
+        r = TF.resize(crop, [int(round(crop.size[1] * sf)), int(round(crop.size[0] * sf))])
+        out = model([TF.pil_to_tensor(r).float() / 255.0])[0]
+        for b, l, sc in zip(out["boxes"], out["labels"], out["scores"]):
+            if float(sc) < args.thr:
+                continue
+            boxes.append([float(b[0]) / sf + ox, float(b[1]) / sf + oy,
+                          float(b[2]) / sf + ox, float(b[3]) / sf + oy])
+            labels.append(int(l)); scores.append(float(sc))
+
+    run(img, 0, 0)
+    if k > 1:
+        tw, th = w0 / k, h0 / k
+        ov = 0.12
+        for i in range(k):
+            for j in range(k):
+                x0 = max(0, int(i * tw - tw * ov)); x1 = min(w0, int((i + 1) * tw + tw * ov))
+                y0 = max(0, int(j * th - th * ov)); y1 = min(h0, int((j + 1) * th + th * ov))
+                run(img.crop((x0, y0, x1, y1)), x0, y0)
+
+    keep = []
+    if boxes:
+        t_b = torch.tensor(boxes); t_l = torch.tensor(labels); t_s = torch.tensor(scores)
+        for c in sorted(set(labels)):
+            idx = (t_l == c).nonzero(as_tuple=True)[0]
+            sel = idx[torchvision.ops.nms(t_b[idx], t_s[idx], 0.45)]
+            for q in sel.tolist():
+                bx = t_b[q].tolist()
+                keep.append({"category": CLASSES[c - 1],
+                             "bbox": [round(bx[0], 1), round(bx[1], 1),
+                                      round(bx[2] - bx[0], 1), round(bx[3] - bx[1], 1)],
+                             "score": round(float(t_s[q]), 4)})
+    keep.sort(key=lambda d: -d["score"])
+    if args.merge_text:  # 同一行文字被分块切碎时，按「同高、水平相邻」合并
+        for cls in ("caption", "note"):
+            changed = True
+            while changed:
+                changed = False
+                group = [d for d in keep if d["category"] == cls]
+                for i in range(len(group)):
+                    for j in range(i + 1, len(group)):
+                        a, b = group[i]["bbox"], group[j]["bbox"]
+                        ya0, ya1 = a[1], a[1] + a[3]; yb0, yb1 = b[1], b[1] + b[3]
+                        ov = min(ya1, yb1) - max(ya0, yb0)
+                        if ov < 0.55 * min(a[3], b[3]):
+                            continue
+                        gap = max(b[0] - (a[0] + a[2]), a[0] - (b[0] + b[2]))
+                        if gap > 0.10 * w0:
+                            continue
+                        x0 = min(a[0], b[0]); x1 = max(a[0] + a[2], b[0] + b[2])
+                        y0 = min(ya0, yb0); y1 = max(ya1, yb1)
+                        group[i]["bbox"] = [x0, y0, x1 - x0, y1 - y0]
+                        group[i]["score"] = max(group[i]["score"], group[j]["score"])
+                        keep.remove(group[j])
+                        group.pop(j)
+                        changed = True
+                        break
+                    if changed:
+                        break
+    res = {"file": args.image, "width": w0, "height": h0, "infer_short_side": size,
+           "tiles": k, "n_boxes": len(keep), "detections": keep}
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    json.dump(res, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"{os.path.basename(args.image)}: {w0}x{h0}, {k}x{k} 分块, {len(keep)} 框 → {args.out}")
+    for d in keep[:12]:
+        print("  ", d["category"], d["score"], d["bbox"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
@@ -193,12 +276,16 @@ def main():
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--image", default="")
     ap.add_argument("--infer-size", type=int, default=0)
+    ap.add_argument("--tiles", type=int, default=0)
+    ap.add_argument("--merge-text", dest="merge_text", action="store_true")
     args = ap.parse_args()
     if args.train:
         args.out = args.model_dir
         train(args)
     elif args.infer:
-        if args.image:
+        if args.image and args.tiles > 1:
+            infer_tiles(args)
+        elif args.image:
             infer_image(args)
         else:
             infer(args)
