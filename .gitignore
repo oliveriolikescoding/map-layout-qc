@@ -10,6 +10,7 @@ build/*
 !build/eval_cross_rule.json
 !build/eval_cross_model.json
 !build/eval_cross.json
+!build/eval_ocr_test.json
 !build/eval_mix_test.json
 !build/eval_mix_cross.json
 !build/real_samples.json

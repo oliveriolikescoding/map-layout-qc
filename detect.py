@@ -165,8 +165,10 @@ def infer_image(args):
         dets.append({"category": CLASSES[int(lab) - 1],
                      "bbox": [round(b[0], 1), round(b[1], 1), round(b[2] - b[0], 1), round(b[3] - b[1], 1)],
                      "score": round(float(sc), 4)})
+    if args.ocr_text:
+        dets = attach_ocr_text(args, dets, w0, h0)
     res = {"file": args.image, "width": w0, "height": h0, "infer_short_side": size,
-           "n_boxes": len(dets), "detections": dets}
+           "ocr_text": args.ocr_text, "n_boxes": len(dets), "detections": dets}
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     json.dump(res, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{os.path.basename(args.image)}: {w0}x{h0}, {len(dets)} 框 → {args.out}")
@@ -221,6 +223,22 @@ def infer_tiles(args):
                              "bbox": [round(bx[0], 1), round(bx[1], 1),
                                       round(bx[2] - bx[0], 1), round(bx[3] - bx[1], 1)],
                              "score": round(float(t_s[q]), 4)})
+    # 同类包含去重：整条比例尺与它的半段、整块图例与它的一半，只留大框
+    if keep:
+        keep.sort(key=lambda d: -d["bbox"][2] * d["bbox"][3])
+        drop = set()
+        for i, a in enumerate(keep):
+            ax, ay, aw, ah = a["bbox"]
+            for j, b in enumerate(keep):
+                if i == j or j in drop or a["category"] != b["category"]:
+                    continue
+                bx, by, bw, bh = b["bbox"]
+                ix = max(0, min(ax + aw, bx + bw) - max(ax, bx))
+                iy = max(0, min(ay + ah, by + bh) - max(ay, by))
+                inter = ix * iy
+                if inter > 0.75 * (bw * bh):
+                    drop.add(j)
+        keep = [d for k, d in enumerate(keep) if k not in drop]
     keep.sort(key=lambda d: -d["score"])
     if args.merge_text:  # 同一行文字被分块切碎时，按「同高、水平相邻」合并
         for cls in ("caption", "note"):
@@ -248,13 +266,27 @@ def infer_tiles(args):
                         break
                     if changed:
                         break
+    if args.ocr_text:
+        keep = attach_ocr_text(args, keep, w0, h0)
     res = {"file": args.image, "width": w0, "height": h0, "infer_short_side": size,
-           "tiles": k, "n_boxes": len(keep), "detections": keep}
+           "tiles": k, "ocr_text": args.ocr_text, "n_boxes": len(keep), "detections": keep}
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     json.dump(res, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{os.path.basename(args.image)}: {w0}x{h0}, {k}x{k} 分块, {len(keep)} 框 → {args.out}")
     for d in keep[:12]:
         print("  ", d["category"], d["score"], d["bbox"])
+
+
+def attach_ocr_text(args, dets, width, height):
+    """用 OCR 行检测补齐图题 / 图注：文字类要素交给 OCR，检测器只留块状要素。"""
+    import text_layout
+    rows = text_layout.ocr_rows(args.image)
+    layout, _ = text_layout.classify(rows)
+    ocr_boxes = text_layout.to_boxes(layout, width, height)
+    ocr_classes = {b["category"] for b in ocr_boxes}
+    dets = [d for d in dets if not (d["category"] in ocr_classes and d.get("source") != "ocr")]
+    dets.extend(ocr_boxes)
+    return dets
 
 
 def main():
@@ -278,6 +310,7 @@ def main():
     ap.add_argument("--infer-size", type=int, default=0)
     ap.add_argument("--tiles", type=int, default=0)
     ap.add_argument("--merge-text", dest="merge_text", action="store_true")
+    ap.add_argument("--ocr-text", dest="ocr_text", action="store_true")
     args = ap.parse_args()
     if args.train:
         args.out = args.model_dir

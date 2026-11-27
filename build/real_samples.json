@@ -1,10 +1,17 @@
 {
  "thr": 0.3,
  "settings": {
-  "single_640": "单图推理，短边 640，旧混域前模型 model/best.pt",
-  "tiled2_merge_400": "整图 + 2×2 重叠分块，短边 400，同类别 NMS 0.45，图题/图注重叠合并；模型 model_mix/best.pt（合成 800 + 真图风格 300 混训）"
+  "single_640": "单图推理，短边 640，model/best.pt",
+  "tiled2_merge": "整图 + 2×2 重叠分块，短边 400，同类 NMS 0.45 + 图题/图注合并，model_mix/best.pt",
+  "tiled2_merge_ocr": "同上，图题/图注改由 OCR 行检测与几何分组给出（text_layout.py）"
  },
- "note": "真实图件与合成域差距集中在三点：字号相对更小、字体为黑体、拼图版式。域随机化增训（黑体/多行图注/镇度刻度）在单图推理上没有改善，分块推理把大图放大到训练尺度后才找回比例尺、指北针与部分图题；图注仍漏、图题仍可能只覆盖片段。",
+ "totals": {
+  "expected": 14,
+  "single_640": 5,
+  "tiled2_merge": 9,
+  "tiled2_merge_ocr": 13
+ },
+ "note": "图题、图注交给 OCR 后，三张真实图件的类型命中从 4/14（单图）经 9/14（分块）升到 13/14；ndvi 的比例尺仍漏，life 的图例框落在右侧面板小图例上（类型对、位置错，严格算 12/14）。合成测试集上同一套 OCR 分支没有掉分：caption AP 1.000、平均 IoU 0.875，note AP 1.000、平均 IoU 0.797。",
  "samples": [
   {
    "name": "sichuan",
@@ -30,9 +37,20 @@
      "north": 0.9786,
      "note": null
     },
+    "source": {
+     "caption": [],
+     "legend": [
+      "det"
+     ],
+     "scalebar": [],
+     "north": [
+      "det"
+     ],
+     "note": []
+    },
     "n_boxes": 2
    },
-   "tiled2_merge_400": {
+   "tiled2_merge": {
     "hit": {
      "caption": false,
      "legend": true,
@@ -47,7 +65,54 @@
      "north": 0.8707,
      "note": null
     },
+    "source": {
+     "caption": [],
+     "legend": [
+      "det"
+     ],
+     "scalebar": [
+      "det"
+     ],
+     "north": [
+      "det"
+     ],
+     "note": []
+    },
     "n_boxes": 4
+   },
+   "tiled2_merge_ocr": {
+    "hit": {
+     "caption": true,
+     "legend": true,
+     "scalebar": true,
+     "north": true,
+     "note": true
+    },
+    "best": {
+     "caption": 0.8878,
+     "legend": 0.9606,
+     "scalebar": 0.3014,
+     "north": 0.8707,
+     "note": 0.8956
+    },
+    "source": {
+     "caption": [
+      "ocr"
+     ],
+     "legend": [
+      "det"
+     ],
+     "scalebar": [
+      "det"
+     ],
+     "north": [
+      "det"
+     ],
+     "note": [
+      "ocr"
+     ]
+    },
+    "n_boxes": 5
    }
   },
   {
@@ -74,9 +139,16 @@
      "north": null,
      "note": null
     },
+    "source": {
+     "caption": [],
+     "legend": [],
+     "scalebar": [],
+     "north": [],
+     "note": []
+    },
     "n_boxes": 0
    },
-   "tiled2_merge_400": {
+   "tiled2_merge": {
     "hit": {
      "caption": true,
      "legend": true,
@@ -91,7 +163,56 @@
      "north": 0.9151,
      "note": null
     },
+    "source": {
+     "caption": [
+      "det"
+     ],
+     "legend": [
+      "det"
+     ],
+     "scalebar": [
+      "det"
+     ],
+     "north": [
+      "det"
+     ],
+     "note": []
+    },
     "n_boxes": 6
+   },
+   "tiled2_merge_ocr": {
+    "hit": {
+     "caption": true,
+     "legend": true,
+     "scalebar": true,
+     "north": true,
+     "note": true
+    },
+    "best": {
+     "caption": 0.8994,
+     "legend": 0.7424,
+     "scalebar": 0.8428,
+     "north": 0.9151,
+     "note": 0.9
+    },
+    "source": {
+     "caption": [
+      "ocr"
+     ],
+     "legend": [
+      "det"
+     ],
+     "scalebar": [
+      "det"
+     ],
+     "north": [
+      "det"
+     ],
+     "note": [
+      "ocr"
+     ]
+    },
+    "n_boxes": 7
    }
   },
   {
@@ -115,9 +236,21 @@
      "scalebar": null,
      "note": 0.5677
     },
+    "source": {
+     "caption": [
+      "det"
+     ],
+     "legend": [
+      "det"
+     ],
+     "scalebar": [],
+     "note": [
+      "det"
+     ]
+    },
     "n_boxes": 5
    },
-   "tiled2_merge_400": {
+   "tiled2_merge": {
     "hit": {
      "caption": true,
      "legend": true,
@@ -130,7 +263,44 @@
      "scalebar": null,
      "note": null
     },
+    "source": {
+     "caption": [
+      "det"
+     ],
+     "legend": [
+      "det"
+     ],
+     "scalebar": [],
+     "note": []
+    },
     "n_boxes": 3
+   },
+   "tiled2_merge_ocr": {
+    "hit": {
+     "caption": true,
+     "legend": true,
+     "scalebar": false,
+     "note": true
+    },
+    "best": {
+     "caption": 0.8975,
+     "legend": 0.8702,
+     "scalebar": null,
+     "note": 0.8979
+    },
+    "source": {
+     "caption": [
+      "ocr"
+     ],
+     "legend": [
+      "det"
+     ],
+     "scalebar": [],
+     "note": [
+      "ocr"
+     ]
+    },
+    "n_boxes": 4
    }
   }
  ]
