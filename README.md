@@ -163,6 +163,28 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 - **图题与图注交给 OCR 之后，这一环才补上**：`text_layout.py` 用 RapidOCR 出文字行，按「图 N」编号认图题、按左起宽行认图注、按纵向相接把多行并成一段。三张真实图件的图题、图注全部命中（0.89–0.90），合成测试集上同一分支也不掉分（caption AP 1.000、平均 IoU 0.875；note AP 1.000、平均 IoU 0.797）。
 - 仍漏：`ndvi_map` 的比例尺（在图内栅格左下、深色条压在绿色底图上）。`life_circle_map` 的图例框指到了右侧面板的小图例，不是左下角的主图例。过程见 `docs/W14-域适配记录.md`。
 
+## 六之四、版面闸门
+
+反向对照（`build/negative_control.json`）说明：同一套流水线跑在图表页上，图题图注 7/7 正确，但块状要素照样被认出来——图例 4/7、指北针 4/7、比例尺 2/7。检测器只认形状、不看版面，所以交付前需要一道闸门：**整页不是地图版面时，一个框都不输出。**
+
+几何规则先试，不可用：`page_gate.py` 找闭合图廓矩形 + 框内贯穿横线密度 + 框内色数，真实图件的图廓是浅灰细线、还会被经纬度刻度打断，三张全判「没有闭合图廓」；放宽阈值后又把 `fig_confusion`（面积比 0.466）、`fig_gradcam`（0.299）、`fig_cv_gap`（0.328）放回来。
+
+现用 `page_gate_cls.py`：resnet18 二分类，判整页。正样本 1403 张（`data/` 合成页、`data_real/` 真图风格页、`data_comp/` 地图+两栏拼图页、3 张真实图件），负样本 307 张（7 张本机真实图表页 + 300 张 `data_chart/` 合成图表页）。阈值 0.25。
+
+| 页面 | 张数 | 判为地图 |
+|---|---|---|
+| 真实图表页 | 7 | 0（p_map 0.0001–0.0781） |
+| 合成图表页 | 33（抽查） | 0 |
+| 合成地图页 / 拼图页 | 5 | 5（0.9989–1.0000） |
+| 真实图件 | 3 | 3（四川 1.0000、ndvi 0.9488、life 0.4495） |
+
+```bash
+# 出框前先判版面；判为非地图页则整页 0 框
+python detect.py --infer --image 某图.png --weights model_mix/best.pt     --tiles 2 --infer-size 400 --merge-text --ocr-text --page-gate --out build/pg_x.json
+```
+
+闸门权重 `model_gate/best.pt`（44 MB）不入仓，换机器用 `python gate_cls.py --epochs 8` 重训（GPU 约 5 分钟，`data_chart/`、`data_comp/` 由 `make_chart_pages.py`、`make_comp.py` 生成）。过程与判据见 `docs/W14-域适配记录.md` 三之四。
+
 ## 七、已知局限
 
 1. 跨版式只验了一种变体（`inside_r`）：模型全检对，但样本仅 25 张、且仍属同一渲染器；换渲染器、换制图软件、图例竖排等未验证。
@@ -170,7 +192,8 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 3. 无标注的域随机化无效：真图风格（黑体、图题加粗、图注多行）混训 300 张，在真实图件上没有改善，瓶颈是图注被缩到 3–4 px 时的分辨率，不是字形；要治图注只能上真实标注，或把文字类要素拆给 OCR 行检测。
 4. 字体：本机 `simsun.ttc` 带内嵌点阵表（EBLC/EBDT），matplotlib 3.11.2 在 ≥9.5 pt 时不输出汉字；`fontkit.py` 抽出字面并删点阵表后恢复正常。该现象未在其他机器验证，换机器需重跑 `fontkit.ensure_simsun()`。
 5. 色标与图例同在图廓内右侧时，色标的数值标注与底图色块相邻，框可能部分落在图廓外沿，训练时按原始框使用，不做裁剪。
+6. 版面闸门的真实图件准确率**没有独立验证**：本机带图廓的真实地图页只有 3 张，全部进了训练（`data_realmap/`），没有留出样本；`life_circle_map` 的 p_map 0.4495 只靠阈值 0.25 的余量过线。闸门能拦下 7/7 图表页，但「换成没见过的真实地图页还能不能放行」这件事没测过。工具有效边界：只判「是不是地图版面」，不判「这张地图画得对不对」。
 
 ## 八、依赖
 
-`matplotlib`、`numpy`、`scipy`、`Pillow`、`torch`、`torchvision`，以及走 OCR 分支时的 `rapidocr-onnxruntime`（模型随包内置，首次调用不必联网）。当前机器版本：matplotlib 3.11.2、numpy 2.5.5、scipy 1.18.1、torch 2.15.0+cpu、torchvision 0.29.2+cpu。
+`matplotlib`、`numpy`、`scipy`、`Pillow`、`torch`、`torchvision`，走 OCR 分支时另需 `rapidocr-onnxruntime`（模型随包内置，首次调用不必联网）。当前机器版本：matplotlib 3.11.2、numpy 2.5.5、scipy 1.18.1、torch 2.15.0+cpu、torchvision 0.29.2+cpu；闸门训练另用 `gpu` 环境（conda，Python 3.10 + torch 2.6.0+cu124，RTX 2070）。注意 CUDA 版 torch 在 Windows 上开 DataLoader 多 worker 会因页面文件不足报 WinError 1455，训练脚本里用 `num_workers=0`。

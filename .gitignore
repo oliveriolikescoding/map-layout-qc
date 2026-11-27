@@ -15,6 +15,7 @@ build/*
 !build/eval_mix_test.json
 !build/eval_mix_cross.json
 !build/real_samples.json
+!build/page_gate.json
 docs/_*.png
 docs/_*.py
 fonts/
@@ -23,3 +24,7 @@ model_prev/
 data_real/
 data_mix/
 model_mix/
+data_chart/
+data_comp/
+data_realmap/
+model_gate/

@@ -1,0 +1,81 @@
+{
+ "method": "resnet18 整页二分类 + 阈值",
+ "thr": 0.25,
+ "train": {
+  "pos": 1403,
+  "neg": 307,
+  "epochs": 8,
+  "device": "RTX 2070 / torch 2.6.0+cu124",
+  "pos_dirs": [
+   "data/images",
+   "data_real/images",
+   "data_comp/images",
+   "data_realmap/images"
+  ],
+  "neg_dirs": [
+   "本机 7 张真实图表页",
+   "data_chart/images"
+  ]
+ },
+ "negative_40": {
+  "n": 40,
+  "passed_as_map": 0
+ },
+ "pages": {
+  "fig_baseline_vs_cnn": {
+   "has_map": false,
+   "p_map": 0.0001,
+   "n_boxes": 0
+  },
+  "fig_confusion": {
+   "has_map": false,
+   "p_map": 0.0302,
+   "n_boxes": 0
+  },
+  "fig_cv_gap": {
+   "has_map": false,
+   "p_map": 0.0297,
+   "n_boxes": 0
+  },
+  "fig_district_density": {
+   "has_map": false,
+   "p_map": 0.0781,
+   "n_boxes": 0
+  },
+  "fig_gap_rank": {
+   "has_map": false,
+   "p_map": 0.0004,
+   "n_boxes": 0
+  },
+  "fig_gradcam": {
+   "has_map": false,
+   "p_map": 0.0523,
+   "n_boxes": 0
+  },
+  "fig_residual_map": {
+   "has_map": false,
+   "p_map": 0.0358,
+   "n_boxes": 0
+  },
+  "life_circle_map": {
+   "has_map": true,
+   "p_map": 0.4495,
+   "n_boxes": 7
+  },
+  "ndvi_map": {
+   "has_map": true,
+   "p_map": 0.9488,
+   "n_boxes": 4
+  },
+  "四川人口图3": {
+   "has_map": true,
+   "p_map": 1.0,
+   "n_boxes": 5
+  }
+ },
+ "totals": {
+  "chart_pages_rejected": 7,
+  "real_map_pages_passed": 3
+ },
+ "caveat": "3 张真实地图页全部参与训练，无留出样本；其放行率不能作为独立验证"
+}

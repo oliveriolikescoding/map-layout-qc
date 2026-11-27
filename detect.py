@@ -167,8 +167,11 @@ def infer_image(args):
                      "score": round(float(sc), 4)})
     if args.ocr_text:
         dets = attach_ocr_text(args, dets, w0, h0)
+    gate = None
+    if args.page_gate:
+        dets, gate = apply_page_gate(args, dets, w0, h0)
     res = {"file": args.image, "width": w0, "height": h0, "infer_short_side": size,
-           "ocr_text": args.ocr_text, "n_boxes": len(dets), "detections": dets}
+           "ocr_text": args.ocr_text, "page_gate": gate, "n_boxes": len(dets), "detections": dets}
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     json.dump(res, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{os.path.basename(args.image)}: {w0}x{h0}, {len(dets)} 框 → {args.out}")
@@ -268,8 +271,12 @@ def infer_tiles(args):
                         break
     if args.ocr_text:
         keep = attach_ocr_text(args, keep, w0, h0)
+    gate = None
+    if args.page_gate:
+        keep, gate = apply_page_gate(args, keep, w0, h0)
     res = {"file": args.image, "width": w0, "height": h0, "infer_short_side": size,
-           "tiles": k, "ocr_text": args.ocr_text, "n_boxes": len(keep), "detections": keep}
+           "tiles": k, "ocr_text": args.ocr_text, "page_gate": gate,
+           "n_boxes": len(keep), "detections": keep}
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     json.dump(res, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{os.path.basename(args.image)}: {w0}x{h0}, {k}x{k} 分块, {len(keep)} 框 → {args.out}")
@@ -287,6 +294,15 @@ def attach_ocr_text(args, dets, width, height):
     dets = [d for d in dets if not (d["category"] in ocr_classes and d.get("source") != "ocr")]
     dets.extend(ocr_boxes)
     return dets
+
+
+def apply_page_gate(args, dets, width, height):
+    """版面闸门（分类器版）：整页不是地图版面时，一个框都不出。"""
+    import page_gate_cls
+    res = page_gate_cls.analyze(args.image)
+    if not res["has_map"]:
+        return [], res
+    return dets, res
 
 
 def main():
@@ -311,6 +327,7 @@ def main():
     ap.add_argument("--tiles", type=int, default=0)
     ap.add_argument("--merge-text", dest="merge_text", action="store_true")
     ap.add_argument("--ocr-text", dest="ocr_text", action="store_true")
+    ap.add_argument("--page-gate", dest="page_gate", action="store_true")
     args = ap.parse_args()
     if args.train:
         args.out = args.model_dir
