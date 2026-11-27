@@ -143,6 +143,37 @@ def infer(args):
     print(f"{args.split}: {len(coco['images'])} 图，{len(preds)} 个预测 → {args.out}")
 
 
+@torch.no_grad()
+def infer_image(args):
+    """单张图推理（无标注），用于真实图件。输出 JSON 到 args.out。"""
+    ckpt = torch.load(args.weights, map_location="cpu")
+    model = build_model(False)
+    model.load_state_dict(ckpt["model"])
+    model.eval()
+    size = args.infer_size or ckpt["size"]
+    img = Image.open(args.image).convert("RGB")
+    w0, h0 = img.size
+    scale = size / min(w0, h0)
+    r = TF.resize(img, [int(round(h0 * scale)), int(round(w0 * scale))])
+    x = TF.pil_to_tensor(r).float() / 255.0
+    out = model([x])[0]
+    dets = []
+    for box, lab, sc in zip(out["boxes"], out["labels"], out["scores"]):
+        if float(sc) < args.thr:
+            continue
+        b = [float(v) / scale for v in box]
+        dets.append({"category": CLASSES[int(lab) - 1],
+                     "bbox": [round(b[0], 1), round(b[1], 1), round(b[2] - b[0], 1), round(b[3] - b[1], 1)],
+                     "score": round(float(sc), 4)})
+    res = {"file": args.image, "width": w0, "height": h0, "infer_short_side": size,
+           "n_boxes": len(dets), "detections": dets}
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    json.dump(res, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"{os.path.basename(args.image)}: {w0}x{h0}, {len(dets)} 框 → {args.out}")
+    for d in sorted(dets, key=lambda d: -d["score"]):
+        print("  ", d["category"], d["score"], d["bbox"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")
@@ -160,12 +191,17 @@ def main():
     ap.add_argument("--thr", type=float, default=0.3)
     ap.add_argument("--model-dir", dest="model_dir", default="model")
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--image", default="")
+    ap.add_argument("--infer-size", type=int, default=0)
     args = ap.parse_args()
     if args.train:
         args.out = args.model_dir
         train(args)
     elif args.infer:
-        infer(args)
+        if args.image:
+            infer_image(args)
+        else:
+            infer(args)
     else:
         raise SystemExit("需要 --train 或 --infer")
 

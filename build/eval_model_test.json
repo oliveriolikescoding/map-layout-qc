@@ -1,0 +1,68 @@
+{
+ "mAP50": 1.0,
+ "classes": {
+  "caption": {
+   "ap50": 1.0,
+   "gt": 85,
+   "pred": 85,
+   "mean_iou_tp": 0.94,
+   "missing_rate": 0.0,
+   "missing_n": 0,
+   "missing_total": 85,
+   "fp_image_rate": 0.0
+  },
+  "legend": {
+   "ap50": 1.0,
+   "gt": 100,
+   "pred": 100,
+   "mean_iou_tp": 0.967,
+   "missing_rate": 0.0,
+   "missing_n": 0,
+   "missing_total": 100,
+   "fp_image_rate": null
+  },
+  "scalebar": {
+   "ap50": 1.0,
+   "gt": 88,
+   "pred": 88,
+   "mean_iou_tp": 0.947,
+   "missing_rate": 0.0,
+   "missing_n": 0,
+   "missing_total": 88,
+   "fp_image_rate": 0.0
+  },
+  "north": {
+   "ap50": 1.0,
+   "gt": 74,
+   "pred": 74,
+   "mean_iou_tp": 0.922,
+   "missing_rate": 0.0,
+   "missing_n": 0,
+   "missing_total": 74,
+   "fp_image_rate": 0.0
+  },
+  "colorbar": {
+   "ap50": 1.0,
+   "gt": 79,
+   "pred": 79,
+   "mean_iou_tp": 0.905,
+   "missing_rate": 0.0,
+   "missing_n": 0,
+   "missing_total": 79,
+   "fp_image_rate": 0.0
+  },
+  "note": {
+   "ap50": 1.0,
+   "gt": 75,
+   "pred": 75,
+   "mean_iou_tp": 0.928,
+   "missing_rate": 0.0,
+   "missing_n": 0,
+   "missing_total": 75,
+   "fp_image_rate": 0.0
+  }
+ },
+ "n_images": 100,
+ "iou_thr": 0.5,
+ "score_thr": 0.3
+}

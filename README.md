@@ -59,11 +59,20 @@ python derive_slots.py              # 由训练集统计三种版式的槽位，
 python rule_baseline.py --split test --out build/preds_rule_test.json
 python eval.py --pred build/preds_rule_test.json --split test --out build/eval_rule_test.json
 
-python detect.py --train --epochs 3 --limit 600 --max-iters 160 --batch 2 --size 400 --resume --model-dir model
+python detect.py --train --epochs 3 --limit 600 --max-iters 200 --batch 2 --size 400 --model-dir model
 python detect.py --infer --split test --weights model/best.pt --out build/preds_model_test.json
 python eval.py --pred build/preds_model_test.json --split test --out build/eval_model_test.json
 python figs.py                      # 出 docs/fig_results.png（A4 横版、200 dpi）
 ```
+
+单张图件推理（不需要标注，用于自己的真实图件）：
+
+```bash
+python detect.py --infer --image 某图.png --weights model/best.pt --out build/real_x.json
+python detect.py --infer --image 某图.png --weights model/best.pt --infer-size 640 --out build/real_x.json
+```
+
+输出 JSON 含原图宽高、`n_boxes` 与逐框 `category`/`bbox`（原图像素坐标，左上角 + 宽高）/`score`。`--infer-size` 覆盖训练时的短边 400 px，真实图件分辨率高时可放大输入，代价是耗时上升。
 
 出图字体由 `fontkit.py` 准备：从 `simsun.ttc` 抽出字面并删掉内嵌点阵表（EBLC/EBDT）后注册，`figs.py` 调 `fontkit.setup()` 启用 `["Times New Roman", "SimSun"]` 逐字回退，汉字宋体、数字与西文 Times。
 
@@ -104,10 +113,44 @@ python figs.py                      # 出 docs/fig_results.png（A4 横版、200
 python figs.py && python fig_extras.py
 ```
 
+## 六之三、域外验证
+
+两组样本都只在测试阶段使用，未参与训练。
+
+**跨版式（`data_cross/`，25 张，seed 99）**：用 `--variant inside_r` 渲染，图例固定放在图内右下、比例尺移到左下，该组合在训练集与测试集均未出现。
+
+```bash
+python make_data.py --n 25 --split test --seed 99 --out data_cross --variant inside_r
+python rule_baseline.py --split test --data data_cross --out build/preds_cross_rule.json
+python detect.py --infer --split test --data data_cross --weights model/best.pt --out build/preds_cross_model.json
+```
+
+| 类别 | 真值框 | 规则法 AP | 模型 AP |
+|---|---|---|---|
+| 图题 | 23 | 1.000 | 1.000 |
+| 图例 | 25 | 0.000 | 1.000 |
+| 比例尺 | 22 | 0.000 | 1.000 |
+| 指北针 | 20 | 0.600 | 1.000 |
+| 色标 | 15 | 0.732 | 1.000 |
+| 图注 | 21 | 1.000 | 1.000 |
+| **mAP@0.5** | 126 | **0.5554** | **1.0000** |
+
+规则法掉到 0.5554 的原因是版式判错：它按图廓外接框面积比判版式，inside 帧宽 728/1169 ≈ 0.62 落入“right”型，图例与比例尺取到空槽位，全漏（另 10 张判 right、15 张判 inside，无一张判对 inside_r）。模型在这种未见的组合上仍全检对，说明学的是要素本身而非版式槽位。
+
+**真实图件（3 张，`build/real_samples.json`）**：本人在其他作品里的图件，宋体/黑体混排、分辨率 3507–4320 px、含三栏拼图版式。得分阈值 0.30：
+
+| 图件 | 实际要素 | 检出（短边 640） | 检出（短边 400，训练尺度） |
+|---|---|---|---|
+| 四川人口图3 | 图题、图例、比例尺、指北针、图注（无连续色标） | 图例 0.97、指北针 0.98；图题/图注/比例尺漏 | 同样 2 框 |
+| life_circle_map | 图题、图例、比例尺、指北针、图注（三栏拼图） | 0 框 | 6 框，多为错位与重复 |
+| ndvi_map | 图题、图例、比例尺、图注（三栏拼图） | 图题 0.46+0.34（拆成两框）、图例 0.48+0.37、图注 0.57；比例尺漏 | 5 框，同类 |
+
+结论：图例、指北针这类“块状+文字”的要素能跨域检出；图题、图注这类长文本会被拆成两三框，比例尺在图内小尺寸时全漏，拼图版式下没有面板/整图之分。把阈值降到 0.02 时四川图的图题、图注出现但只有 0.10–0.13 分，属于“看到了但没把握”。这组数字是项目当前最薄的一环，不修饰。
+
 ## 七、已知局限
 
-1. 测试集与训练集版式分布一致，没有跨版式样本：三种图例位置在训练集都已出现，模型实际是在同分布上评测，换一种版式（图例居中、比例尺竖排）未验证。
-2. 合成域与真实图件存在差异：真实图件来自不同 dpi、不同制图软件与截图缩放，检测器在域外会掉分，需用真实图件单独验证并如实报告。
+1. 跨版式只验了一种变体（`inside_r`）：模型全检对，但样本仅 25 张、且仍属同一渲染器；换渲染器、换制图软件、图例竖排等未验证。
+2. 域外泛化有限：3 张真实图件上比例尺全漏、图题/图注被拆框（见六之三），模型不能直接当作对真实图件的验收工具。
 3. 字体：本机 `simsun.ttc` 带内嵌点阵表（EBLC/EBDT），matplotlib 3.11.2 在 ≥9.5 pt 时不输出汉字；`fontkit.py` 抽出字面并删点阵表后恢复正常。该现象未在其他机器验证，换机器需重跑 `fontkit.ensure_simsun()`。
 4. 色标与图例同在图廓内右侧时，色标的数值标注与底图色块相邻，框可能部分落在图廓外沿，训练时按原始框使用，不做裁剪。
 

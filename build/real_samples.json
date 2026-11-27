@@ -1,0 +1,139 @@
+{
+ "thr": 0.3,
+ "infer_short_side": 640,
+ "note": "训练域为合成图件（宋体正文、固定 1169×827、图廓占比固定）；真实图件分辨率 3507–4320 px、黑体、拼图版式、图题与图注字号自定。模型能稳检图例与指北针，图题/图注多被拆成两框或低于 0.3 阈值，比例尺全部漏检。说明域外泛化有限。",
+ "samples": [
+  {
+   "name": "sichuan",
+   "file": "四川人口图3.png",
+   "size": [
+    3507,
+    2481
+   ],
+   "infer_short_side": 640,
+   "n_boxes": 2,
+   "expected": [
+    "caption",
+    "legend",
+    "scalebar",
+    "north",
+    "note"
+   ],
+   "hit": {
+    "caption": false,
+    "legend": true,
+    "scalebar": false,
+    "north": true,
+    "note": false
+   },
+   "scores": {
+    "caption": [],
+    "legend": [
+     0.9718
+    ],
+    "scalebar": [],
+    "north": [
+     0.9786
+    ],
+    "note": []
+   },
+   "false_positives": {},
+   "desc": "单幅专题图，分类图例（无连续色标）；图题居中，图注两行；比例尺为深蓝黑分段条",
+   "at_400": {
+    "n_boxes": 2,
+    "classes": [
+     "legend",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "life",
+   "file": "life_circle_map.png",
+   "size": [
+    4320,
+    2700
+   ],
+   "infer_short_side": 640,
+   "n_boxes": 0,
+   "expected": [
+    "caption",
+    "legend",
+    "scalebar",
+    "north",
+    "note"
+   ],
+   "hit": {
+    "caption": false,
+    "legend": false,
+    "scalebar": false,
+    "north": false,
+    "note": false
+   },
+   "scores": {
+    "caption": [],
+    "legend": [],
+    "scalebar": [],
+    "north": [],
+    "note": []
+   },
+   "false_positives": {},
+   "desc": "三栏拼图（地图+柱状+条形），面板标题 (a)(b)(c)；图题居中、图注三行；比例尺在左下图内",
+   "at_400": {
+    "n_boxes": 6,
+    "classes": [
+     "caption",
+     "legend",
+     "note"
+    ]
+   }
+  },
+  {
+   "name": "ndvi",
+   "file": "ndvi_map.png",
+   "size": [
+    3507,
+    2481
+   ],
+   "infer_short_side": 640,
+   "n_boxes": 5,
+   "expected": [
+    "caption",
+    "legend",
+    "scalebar",
+    "note"
+   ],
+   "hit": {
+    "caption": true,
+    "legend": true,
+    "scalebar": false,
+    "note": true
+   },
+   "scores": {
+    "caption": [
+     0.4568,
+     0.3414
+    ],
+    "legend": [
+     0.4839,
+     0.3648
+    ],
+    "scalebar": [],
+    "note": [
+     0.5677
+    ]
+   },
+   "false_positives": {},
+   "desc": "三栏拼图（两幅栅格+条形），面板图例两处；图题居中、图注四行；比例尺在图内左下",
+   "at_400": {
+    "n_boxes": 5,
+    "classes": [
+     "caption",
+     "legend",
+     "note"
+    ]
+   }
+  }
+ ],
+ "sensitivity": "短边 400（训练尺度）与 640 结果差异明显：life 在 400 下出 6 框但位置错、有重复，640 下 0 框；说明分辨率与合成域的尺度不匹配，不能靠单一推理尺寸兜住。"
+}

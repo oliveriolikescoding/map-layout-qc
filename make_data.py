@@ -127,10 +127,12 @@ def draw_colorbar(ax, x, y, colors, width=0.018, height=0.18):
     return arts
 
 
-def render_one(idx, split, seed, boundaries, values, data_dir):
+def render_one(idx, split, seed, boundaries, values, data_dir, variant="none"):
     rnd = random.Random(seed * 1000 + idx)
     ramp = rnd.choice(RAMPS)
     legend_pos = rnd.choice(["right", "inside", "below"])
+    if variant == "inside_r":
+        legend_pos = "inside"
     has_caption = rnd.random() < 0.90
     has_north = rnd.random() < 0.80
     has_scalebar = rnd.random() < 0.85
@@ -168,7 +170,8 @@ def render_one(idx, split, seed, boundaries, values, data_dir):
                         fontsize=7.0, frameon=True, title="人口（万人）",
                         prop=CJK, title_fontproperties=CJK, handlelength=1.4, handleheight=1.1)
     elif legend_pos == "inside":
-        leg = ax.legend(handles, labels, loc="lower left", fontsize=7.0, frameon=True,
+        loc = "lower right" if variant == "inside_r" else "lower left"
+        leg = ax.legend(handles, labels, loc=loc, fontsize=7.0, frameon=True,
                         framealpha=1.0, prop=CJK, handlelength=1.4, handleheight=1.1)
     else:
         leg = ax.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, -0.05),
@@ -193,7 +196,10 @@ def render_one(idx, split, seed, boundaries, values, data_dir):
     if has_scalebar:
         km_per_deg = 111.32 * math.cos(math.radians(mid_lat))
         lon_span = 108.6 - 97.3
-        sb_x = 0.62 if legend_pos == "inside" else 0.035
+        if legend_pos == "inside":
+            sb_x = 0.035 if variant == "inside_r" else 0.62
+        else:
+            sb_x = 0.035
         items.append(("scalebar", draw_scalebar(ax, sb_x, 0.060, lon_span, km_per_deg, 200)))
     if has_colorbar:
         items.append(("colorbar", draw_colorbar(ax, 0.795, 0.42, ramp)))
@@ -231,7 +237,8 @@ def render_one(idx, split, seed, boundaries, values, data_dir):
         "file": img_rel,
         "width": PX_W, "height": PX_H,
         "split": split,
-        "layout": {"legend_pos": legend_pos, "ramp": RAMPS.index(ramp)},
+        "layout": {"legend_pos": "inside_r" if variant == "inside_r" else legend_pos,
+                  "ramp": RAMPS.index(ramp)},
         "presence": {cls: presence.get(cls, False) for cls in CLASSES},
         "instances": anns,
     }
@@ -272,13 +279,14 @@ def main():
     ap.add_argument("--out", default="data")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--variant", default="none")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.abspath(__file__))
     boundaries = load_boundaries(os.path.join(root, "data", "raw", "四川省.geojson"))
     values = load_values(os.path.join(root, "data", "raw", "四川人口.csv"))
 
-    metas = [render_one(args.start + i, args.split, args.seed, boundaries, values, args.out)
+    metas = [render_one(args.start + i, args.split, args.seed, boundaries, values, args.out, args.variant)
              for i in range(args.n)]
     n_img, n_ann = write_coco(args.out, args.split)
     print(f"渲染 {len(metas)} 张 → {args.out}；{args.split}.json 汇总 {n_img} 图 / {n_ann} 框")

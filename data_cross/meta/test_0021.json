@@ -1,0 +1,57 @@
+{
+ "id": "test_0021",
+ "file": "images/test_0021.jpg",
+ "width": 1169,
+ "height": 827,
+ "split": "test",
+ "layout": {
+  "legend_pos": "inside_r",
+  "ramp": 2
+ },
+ "presence": {
+  "caption": true,
+  "legend": true,
+  "scalebar": true,
+  "north": true,
+  "colorbar": false,
+  "note": false
+ },
+ "instances": [
+  {
+   "category": "legend",
+   "bbox": [
+    827.9,
+    587.0,
+    110.7,
+    136.8
+   ]
+  },
+  {
+   "category": "caption",
+   "bbox": [
+    450.4,
+    765.3,
+    268.2,
+    19.2
+   ]
+  },
+  {
+   "category": "north",
+   "bbox": [
+    889.1,
+    116.2,
+    26.8,
+    45.7
+   ]
+  },
+  {
+   "category": "scalebar",
+   "bbox": [
+    235.2,
+    680.8,
+    178.9,
+    23.8
+   ]
+  }
+ ]
+}
