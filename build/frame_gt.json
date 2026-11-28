@@ -1,41 +1,149 @@
 {
- "note": "gt 为空 = 该页无图廓",
+ "note": "gt 为空 = 该页无图廓；done=false 表示这页还没标",
  "pages": [
   {
    "file": "dem-30m-pack__sample__cover.png",
+   "kind": "map",
    "gt": [
     72,
     68,
     539,
     538
-   ]
+   ],
+   "done": true
   },
   {
    "file": "life-circle-accessibility__life_circle_layout.png",
+   "kind": "map",
    "gt": [
     140,
     188,
     1405,
     1558
-   ]
+   ],
+   "done": true
   },
   {
    "file": "ndvi-chengdu__ndvi_layout.png",
+   "kind": "map",
    "gt": [
     138,
     185,
     1185,
     1766
-   ]
+   ],
+   "done": true
   },
   {
    "file": "ndvi-chengdu__ndvi_map_gray.png",
+   "kind": "map",
    "gt": [
     137,
     379,
     1076,
     1601
-   ]
+   ],
+   "done": true
+  },
+  {
+   "file": "coord-transform__cities_map.png",
+   "kind": "map",
+   "gt": [
+    877,
+    210,
+    1743,
+    1689
+   ],
+   "done": true
+  },
+  {
+   "file": "dem-30m-pack__sample__dem_hillshade.png",
+   "kind": "map",
+   "gt": [
+    0,
+    0,
+    923,
+    923
+   ],
+   "done": true
+  },
+  {
+   "file": "geo-etl-pipeline__docs__fig_district_density.png",
+   "kind": "map",
+   "gt": [
+    0,
+    1,
+    2407,
+    1995
+   ],
+   "done": true
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_1_overview.png",
+   "kind": "map",
+   "gt": [
+    0,
+    0,
+    1599,
+    998
+   ],
+   "done": true
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_2_layers.png",
+   "kind": "map",
+   "gt": [
+    0,
+    0,
+    1601,
+    997
+   ],
+   "done": true
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_3_popup.png",
+   "kind": "map",
+   "gt": [
+    1,
+    0,
+    1590,
+    998
+   ],
+   "done": true
+  },
+  {
+   "file": "life-circle-accessibility__docs__灰度检查.png",
+   "kind": "map",
+   "gt": null,
+   "done": false
+  },
+  {
+   "file": "metro-coverage-analysis__coverage_map.png",
+   "kind": "map",
+   "gt": [
+    216,
+    376,
+    1884,
+    1931
+   ],
+   "done": true
+  },
+  {
+   "file": "metro-coverage-analysis__docs__对照-改版前.png",
+   "kind": "map",
+   "gt": null,
+   "done": false
+  },
+  {
+   "file": "spatial-price-model__docs__fig_residual_map.png",
+   "kind": "map",
+   "gt": [
+    237,
+    86,
+    2375,
+    1973
+   ],
+   "done": true
   }
  ]
 }

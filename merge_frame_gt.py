@@ -34,6 +34,17 @@ def iou(a, b):
     return inter / max(aw * ah + bw * bh - inter, 1)
 
 
+def clamp_box(b, size):
+    """GT 越界就夹回页内，并报告夹了多少——越界是工具/手抖造的伪误差，不能计进精度。"""
+    W, H = size
+    x, y, w, h = [int(round(v)) for v in b]
+    nx = min(max(x, 0), W - 1)
+    ny = min(max(y, 0), H - 1)
+    nw = max(2, min(w, W - nx))
+    nh = max(2, min(h, H - ny))
+    return [nx, ny, nw, nh], [nx - x, ny - y, (nx + nw) - (x + w), (ny + nh) - (y + h)]
+
+
 def side_dev(gt, det):
     """左、上、右、下四边的差（px，正数表示闸门框更外扩）。"""
     return [det[0] - gt[0], det[1] - gt[1],
@@ -71,6 +82,7 @@ def main():
     os.makedirs(VIS, exist_ok=True)
     rows = []
     skipped = []
+    clamped = []
     for g in gt_doc["pages"]:
         if not g.get("done", g.get("gt") is not None):
             skipped.append(g["file"])
@@ -82,7 +94,12 @@ def main():
             p.update(status="已核-无图廓", gt=None)
             by_file[f] = p
             continue
-        p.update(status="已核-独立标注", gt=gt)
+        size = Image.open(os.path.join(IMAGES, f)).size
+        gt2, delta = clamp_box(gt, size)
+        if delta != [0, 0, 0, 0]:
+            clamped.append({"file": f, "raw": gt, "clamped": gt2, "delta": delta})
+        gt = gt2
+        p.update(status="已核-独立标注", gt=gt, gt_raw=g["gt"] if g["gt"] != gt else None)
         by_file[f] = p
         if not det:
             print(f"  (闸门没框) 只有人工 GT：{f}")
@@ -115,9 +132,16 @@ def main():
     else:
         print("没有拿到任何 GT（全部为空框？）")
     if skipped:
-        print(f"跳过 {len(skipped)} 页（页内 done=false，还没标）")
+        print(f"跳过 {len(skipped)} 页（页内 done=false，还没标）：")
+        for f in skipped:
+            print(f"    {f}")
+    if clamped:
+        print(f"{len(clamped)} 页的框越出页面，已夹回（原始值留在 gt_raw）：")
+        for c in clamped:
+            print(f"    {c['file'][:50]}  {c['raw']} → {c['clamped']}  Δ={c['delta']}")
     json.dump({"n": len(rows), "n_iou": len(hits),
                "mean_iou": round(sum(hits) / len(hits), 3) if hits else None,
+               "clamped": clamped,
                "rows": rows},
               open(os.path.join(HERE, "build", "frame_real_iou.json"), "w",
                    encoding="utf-8"), ensure_ascii=False, indent=1)

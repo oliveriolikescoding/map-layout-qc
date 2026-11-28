@@ -1,7 +1,51 @@
 {
- "n": 4,
+ "n": 12,
  "n_iou": 4,
  "mean_iou": 0.988,
+ "clamped": [
+  {
+   "file": "geo-etl-pipeline__docs__fig_district_density.png",
+   "raw": [
+    0,
+    1,
+    2407,
+    1995
+   ],
+   "clamped": [
+    0,
+    1,
+    2400,
+    1995
+   ],
+   "delta": [
+    0,
+    0,
+    -7,
+    0
+   ]
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_2_layers.png",
+   "raw": [
+    0,
+    0,
+    1601,
+    997
+   ],
+   "clamped": [
+    0,
+    0,
+    1600,
+    997
+   ],
+   "delta": [
+    0,
+    0,
+    -1,
+    0
+   ]
+  }
+ ],
  "rows": [
   {
    "file": "dem-30m-pack__sample__cover.png",
@@ -90,6 +134,94 @@
     4,
     19
    ]
+  },
+  {
+   "file": "coord-transform__cities_map.png",
+   "gt": [
+    877,
+    210,
+    1743,
+    1689
+   ],
+   "det": null,
+   "iou": null
+  },
+  {
+   "file": "dem-30m-pack__sample__dem_hillshade.png",
+   "gt": [
+    0,
+    0,
+    923,
+    923
+   ],
+   "det": null,
+   "iou": null
+  },
+  {
+   "file": "geo-etl-pipeline__docs__fig_district_density.png",
+   "gt": [
+    0,
+    1,
+    2400,
+    1995
+   ],
+   "det": null,
+   "iou": null
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_1_overview.png",
+   "gt": [
+    0,
+    0,
+    1599,
+    998
+   ],
+   "det": null,
+   "iou": null
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_2_layers.png",
+   "gt": [
+    0,
+    0,
+    1600,
+    997
+   ],
+   "det": null,
+   "iou": null
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_3_popup.png",
+   "gt": [
+    1,
+    0,
+    1590,
+    998
+   ],
+   "det": null,
+   "iou": null
+  },
+  {
+   "file": "metro-coverage-analysis__coverage_map.png",
+   "gt": [
+    216,
+    376,
+    1884,
+    1931
+   ],
+   "det": null,
+   "iou": null
+  },
+  {
+   "file": "spatial-price-model__docs__fig_residual_map.png",
+   "gt": [
+    237,
+    86,
+    2375,
+    1973
+   ],
+   "det": null,
+   "iou": null
   }
  ]
 }

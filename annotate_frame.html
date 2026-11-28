@@ -51,7 +51,7 @@
   </div>
   <div class="hint">
     拖拽画框；数值框可按 ↑↓ 微调 1 px；<b>空框表示该页没有图廓</b>（不是漏标）。
-    蓝虚线是闸门框（只作参考，点「用闸门框」可一键采纳）。原图只读：这里画的框不会写回图片，导出的是坐标 JSON。
+    蓝虚线是闸门框（只作参考，点「用闸门框」可一键采纳）。框会被自动夹在图像范围内，拖出界也不会留下误差。原图只读：这里画的框不会写回图片，导出的是坐标 JSON。
   </div>
 </div>
 <script>
@@ -66,6 +66,14 @@ const $ = id => document.getElementById(id);
 const img = $("img"), box = $("box"), ref = $("ref"), probe = $("probe"), viewer = $("viewer"), sheet = $("sheet");
 
 function scale() { return img.naturalWidth / img.clientWidth || 1; }
+
+function clampBox(f, pg) {                   // 框限制在图像内，避免拖出边界产生 1~N px 的伪误差
+  const p = pg || PAGES[cur], W = p.w, H = p.h;
+  let [x, y, w, h] = f.map(Math.round);
+  x = Math.min(Math.max(x, 0), W - 1); y = Math.min(Math.max(y, 0), H - 1);
+  w = Math.max(2, Math.min(w, W - x)); h = Math.max(2, Math.min(h, H - y));
+  return [x, y, w, h];
+}
 
 function place(el, f) {
   const s = scale();
@@ -131,7 +139,7 @@ window.addEventListener("mousemove", e => {
   if (!drag) return;
   const x1 = Math.min(drag.x0, (e.clientX - r.left) * s), y1 = Math.min(drag.y0, (e.clientY - r.top) * s);
   const x2 = Math.max(drag.x0, (e.clientX - r.left) * s), y2 = Math.max(drag.y0, (e.clientY - r.top) * s);
-  state[PAGES[cur].file] = [Math.round(x1), Math.round(y1), Math.round(x2 - x1), Math.round(y2 - y1)]; done[PAGES[cur].file] = true;
+  state[PAGES[cur].file] = clampBox([Math.round(x1), Math.round(y1), Math.round(x2 - x1), Math.round(y2 - y1)]); done[PAGES[cur].file] = true;
   draw();
 });
 window.addEventListener("mouseup", () => { drag = null; });
@@ -139,16 +147,16 @@ window.addEventListener("mouseup", () => { drag = null; });
 for (const k of ["ix", "iy", "iw", "ih"]) {
   $(k).oninput = () => {
     const f = [+$("ix").value, +$("iy").value, +$("iw").value, +$("ih").value];
-    if (f.every(v => Number.isFinite(v))) { state[PAGES[cur].file] = f; done[PAGES[cur].file] = true; draw(); }
+    if (f.every(v => Number.isFinite(v))) { state[PAGES[cur].file] = clampBox(f); done[PAGES[cur].file] = true; draw(); }
   };
 }
 
-$("use").onclick = () => { const p = PAGES[cur]; if (p.proposed) { state[p.file] = p.proposed.slice(); done[p.file] = true; draw(); } };
+$("use").onclick = () => { const p = PAGES[cur]; if (p.proposed) { state[p.file] = clampBox(p.proposed.slice()); done[p.file] = true; draw(); } };
 $("clear").onclick = () => { state[PAGES[cur].file] = null; done[PAGES[cur].file] = false; draw(); };
 $("prev").onclick = () => { cur = Math.max(0, cur - 1); load(); };
 $("next").onclick = () => { cur = Math.min(PAGES.length - 1, cur + 1); load(); };
 $("save").onclick = () => {
-  const out = { note: "gt 为空 = 该页无图廓；done=false 表示这页还没标", pages: PAGES.map(p => ({ file: p.file, kind: p.kind, gt: state[p.file], done: done[p.file] })) };
+  const out = { note: "gt 为空 = 该页无图廓；done=false 表示这页还没标", pages: PAGES.map(p => ({ file: p.file, kind: p.kind, gt: state[p.file] ? clampBox(state[p.file], p) : null, done: done[p.file] })) };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
   a.download = "frame_gt.json"; a.click();

@@ -223,7 +223,7 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 python page_gate_frame.py --image 某图.png --panels         # 拼图页各面板各一框
 python page_gate_frame.py --image 某图.png --assign build/rp_real_x.json   # 框按面板归类 + 归属疑点
 python realpages.py collect                                 # 真图集收集 + 分类 + 复核工单 + 缩略图
-python make_annotator.py                                    # 生成 annotate_frame.html（本地拖框标注页）
+python make_annotator.py                                    # 生成 annotate_frame.html（14 张地图页，已标页带结论回来，框自动夹在页内）
 python merge_frame_gt.py --gt build/frame_gt.json           # GT 灌进工单 + 出「绿GT vs 红检出」对照图
 python gate_cls_real.py --epochs 4 --out model_gate/real_v2.pt   # 闸门重训（真图进训练集）
 python detect.py --infer --image X.png --page-gate --gate-impl both

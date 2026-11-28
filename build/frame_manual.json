@@ -1,5 +1,5 @@
 {
- "n": 8,
+ "n": 15,
  "note": "gt 留空，逐张核完填 [x,y,w,h]；改过的把 status 改成 edited；无图廓的满版图不进 IoU 统计",
  "pages": [
   {
@@ -21,9 +21,15 @@
    "src": "dem-30m-pack/sample/dem_hillshade.png",
    "kind": "map",
    "proposed_frame": null,
-   "gt": null,
-   "status": "无图廓",
-   "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中"
+   "gt": [
+    0,
+    0,
+    923,
+    923
+   ],
+   "status": "已核-独立标注",
+   "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中",
+   "gt_raw": null
   },
   {
    "file": "dem-30m-pack__sample__cover.png",
@@ -42,7 +48,8 @@
     538
    ],
    "status": "已核-独立标注",
-   "note": "四边压线（2026-11-28 人工看图确认）"
+   "note": "四边压线（2026-11-28 人工看图确认）",
+   "gt_raw": null
   },
   {
    "file": "life-circle-accessibility__life_circle_layout.png",
@@ -61,7 +68,8 @@
     1558
    ],
    "status": "已核-独立标注",
-   "note": "人工看图确认，某一边目测差 1 px（±1 在容差内，见 check_frames.py 的边偏移测量）"
+   "note": "人工看图确认，某一边目测差 1 px（±1 在容差内，见 check_frames.py 的边偏移测量）",
+   "gt_raw": null
   },
   {
    "file": "ndvi-chengdu__ndvi_layout.png",
@@ -80,7 +88,8 @@
     1766
    ],
    "status": "已核-独立标注",
-   "note": "四边压线（2026-11-28 人工看图确认）"
+   "note": "四边压线（2026-11-28 人工看图确认）",
+   "gt_raw": null
   },
   {
    "file": "ndvi-chengdu__ndvi_map_gray.png",
@@ -99,7 +108,8 @@
     1601
    ],
    "status": "已核-独立标注",
-   "note": "四边压线（2026-11-28 人工看图确认）"
+   "note": "四边压线（2026-11-28 人工看图确认）",
+   "gt_raw": null
   },
   {
    "file": "地形海报工具包__示例输出__输出_山的影子.png",
@@ -118,6 +128,93 @@
    "gt": null,
    "status": "无图廓",
    "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中"
+  },
+  {
+   "file": "coord-transform__cities_map.png",
+   "status": "已核-独立标注",
+   "gt": [
+    877,
+    210,
+    1743,
+    1689
+   ],
+   "gt_raw": null
+  },
+  {
+   "file": "geo-etl-pipeline__docs__fig_district_density.png",
+   "status": "已核-独立标注",
+   "gt": [
+    0,
+    1,
+    2400,
+    1995
+   ],
+   "gt_raw": [
+    0,
+    1,
+    2407,
+    1995
+   ]
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_1_overview.png",
+   "status": "已核-独立标注",
+   "gt": [
+    0,
+    0,
+    1599,
+    998
+   ],
+   "gt_raw": null
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_2_layers.png",
+   "status": "已核-独立标注",
+   "gt": [
+    0,
+    0,
+    1600,
+    997
+   ],
+   "gt_raw": [
+    0,
+    0,
+    1601,
+    997
+   ]
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_3_popup.png",
+   "status": "已核-独立标注",
+   "gt": [
+    1,
+    0,
+    1590,
+    998
+   ],
+   "gt_raw": null
+  },
+  {
+   "file": "metro-coverage-analysis__coverage_map.png",
+   "status": "已核-独立标注",
+   "gt": [
+    216,
+    376,
+    1884,
+    1931
+   ],
+   "gt_raw": null
+  },
+  {
+   "file": "spatial-price-model__docs__fig_residual_map.png",
+   "status": "已核-独立标注",
+   "gt": [
+    237,
+    86,
+    2375,
+    1973
+   ],
+   "gt_raw": null
   }
  ]
 }
