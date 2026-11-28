@@ -9,7 +9,7 @@ import sys
 
 import numpy as np
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -68,7 +68,7 @@ def test_chart_pages_rejected_with_reason():
 
 
 def test_false_positive_budget():
-    """反例集上误放比例不超过 6%（当前实测 3.7%，留一倍余量防抖）。"""
+    """反例集上误放比例不超过 6%（当前实测 3.0%，留一倍余量防抖）。"""
     _need(CHARTS)
     charts = sorted(f for f in os.listdir(CHARTS) if f.endswith(".png"))
     if len(charts) < 50:
@@ -117,3 +117,40 @@ def test_assign_warns_when_legend_off_map_panel():
     dets = [{"category": "legend", "score": 0.9, "bbox": [210, 10, 20, 20]}]
     a = G.assign(dets, panels)
     assert any(w.startswith("legend") for w in a["warn"])
+
+
+def _page_with_boxes(tmp_path, boxes, fill):
+    """白底页 + 若干黑边方框，框内按 fill 函数刷内容。"""
+    im = Image.new("RGB", (1200, 600), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    for x1, y1, x2, y2 in boxes:
+        d.rectangle([x1, y1, x2, y2], outline=(0, 0, 0), width=2)
+        fill(d, x1, y1, x2, y2)
+    p = os.path.join(str(tmp_path), "page.png")
+    im.save(p)
+    return p
+
+
+def test_panels_failure_falls_through_to_whole_page(tmp_path):
+    """面板里一个地图都没有时不能直接判负，要回落到整页扫（真图 ndvi_map_gray 曾栽在这）。"""
+    def bars(d, x1, y1, x2, y2):                     # 浅灰块 + 一个红方块，色块 3 种 → 面板判据必失败
+        d.rectangle([x1 + 6, y1 + 6, x2 - 6, y2 - 6], fill=(240, 240, 240))
+        d.rectangle([x1 + 60, y1 + 60, x1 + 100, y1 + 100], fill=(200, 40, 60))
+
+    p = _page_with_boxes(tmp_path, [(50, 50, 550, 550), (650, 50, 1150, 550)], bars)
+    r = G.analyze(p, panels=True)
+    assert not r["has_map"]
+    assert "整页" in r["reason"], r["reason"]      # 回落到整页的证据
+
+
+def test_white_frac_blocks_sparse_page(tmp_path):
+    """白底占比超限的页就算有框也该拦——真图集上这是唯一能压住误放的判据。"""
+    def sparse(d, x1, y1, x2, y2):                   # 5 个彩色小块摊在大片留白里
+        for k in range(5):
+            x = x1 + 60 + k * 70
+            d.rectangle([x, y1 + 40, x + 30, y1 + 70], fill=(200, 40 + k * 30, 60))
+
+    p = _page_with_boxes(tmp_path, [(50, 50, 1150, 550)], sparse)
+    r = G.analyze(p)
+    assert not r["has_map"]
+    assert "白底" in r["reason"], r["reason"]

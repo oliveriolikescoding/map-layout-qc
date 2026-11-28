@@ -67,7 +67,9 @@ def _rect_candidates(dark, W, H, thr_row=0.30, thr_col=0.25):
 
 def _edge_cover(dark, x1, y1, x2, y2):
     """四条边上有多少比例的像素是暗的（线断没断）。"""
-    x1, y1, x2, y2 = int(x1), int(y1), int(x2), int(y2)
+    H, W = dark.shape
+    x1, y1 = max(0, int(x1)), max(0, int(y1))
+    x2, y2 = min(W - 1, int(x2)), min(H - 1, int(y2))
     top = dark[y1, x1:x2 + 1].mean()
     bot = dark[y2, x1:x2 + 1].mean()
     lft = dark[y1:y2 + 1, x1].mean()
@@ -108,6 +110,18 @@ def _inner_stats(img, dark, x1, y1, x2, y2):
     return float(axis_density), n_colors, round(edge, 2)
 
 
+def _white_frac(img, x1, y1, x2, y2, thr=250):
+    """框内白底占比。真图统计出来的唯一强判据：图表的框里大半是留白，
+    地图的框里几乎不留白（真图 12 张最大 0.494，图表 8/11 在 0.38 以上）。"""
+    g = np.asarray(img.convert("L"))
+    x1, y1 = max(0, int(x1)), max(0, int(y1))
+    x2, y2 = min(g.shape[1] - 1, int(x2)), min(g.shape[0] - 1, int(y2))
+    sub = g[y1:y2 + 1, x1:x2 + 1]
+    if sub.size == 0:
+        return 1.0
+    return float((sub >= thr).mean())
+
+
 def _component_frame(img, min_area=0.08, thr=250):
     """兜底：亮灰图廓（发丝线，灰度 235–250）过不了暗像素阈值时，改用连通域外接框。
 
@@ -127,7 +141,7 @@ def _component_frame(img, min_area=0.08, thr=250):
     w, h = int(xs.max()) - x + 1, int(ys.max()) - y + 1
     if w * h / (a.shape[1] * a.shape[0]) < min_area:
         return None
-    return [x, y, x + w, y + h]
+    return [x, y, x + w - 1, y + h - 1]
 
 
 def _component_panels(img, min_area=0.03, thr=250, max_n=6, aspect=(0.3, 3.3)):
@@ -172,9 +186,14 @@ def _overlap_frac(a, b):
     return inter / max(aw * ah, 1)
 
 
-def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr_colors=4,
-            thr_edge=1.3, aspect=(0.5, 2.6)):
+THR_WHITE = 0.60    # 框内白底占比上限；CLI --thr-white 会改这个全局，evaluate 一起跟着走
 
+
+def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr_colors=4,
+            thr_edge=1.3, aspect=(0.5, 2.6), thr_white=None):
+    """thr_white：框内白底占比上限，缺省取模块级 THR_WHITE（1.0 = 不启用）。"""
+    if thr_white is None:
+        thr_white = THR_WHITE
     img0 = Image.open(path).convert("RGB")
     w0, h0 = img0.size
     scale = min(1.0, max_side / max(w0, h0))
@@ -190,6 +209,7 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
         return [int(round(x * src_scale)), int(round(y * src_scale)),
                 int(round(w * src_scale)), int(round(h * src_scale))]
 
+    panels_seen = []
     if panels:                                  # 拼图页：先把面板数出来，再判每个面板像不像地图
         pboxes = _component_panels(img)
         if len(pboxes) >= 2:
@@ -197,14 +217,16 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
             for bx in pboxes:
                 x, y, w, h = bx
                 axis, ncol, edge = _inner_stats(img, dark, x, y, x + w, y + h)
+                wf = _white_frac(img, x, y, x + w, y + h)
                 # 面板级判据比整页更严：拼图页里表格栏、柱状栏与地图栏并排，
                 # 「色块 + 边缘」两条会被柱状图蹭过去（实测 life 的 (b)(c) 都蹭到过）。
-                ok = (axis < thr_axis and ncol >= thr_colors and edge >= 4.0) or \
-                     (ncol >= 10 and edge >= 8.0)          # 栅格底图（NDVI 这类）
+                ok = wf <= thr_white and (
+                    (axis < thr_axis and ncol >= thr_colors and edge >= 4.0) or
+                    (ncol >= 10 and edge >= 8.0))          # 栅格底图（NDVI 这类）
                 rows.append({"frame": to_px_early([x, y, x + w, y + h]),
                              "area_ratio": round(w * h / (W * H), 3),
                              "axis_density": round(axis, 3), "colors": ncol,
-                             "edge_strength": edge, "is_map": bool(ok)})
+                             "edge_strength": edge, "white_frac": round(wf, 3), "is_map": bool(ok)})
             maps = [r for r in rows if r["is_map"]]
             maps.sort(key=lambda r: -r["area_ratio"])
             if maps:
@@ -214,10 +236,9 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
                         "area_ratio": maps[0]["area_ratio"], "axis_density": maps[0]["axis_density"],
                         "colors": maps[0]["colors"], "edge_strength": maps[0]["edge_strength"],
                         "candidates": len(rows), "size": [w0, h0]}
-            return {"file": str(path), "has_map": False, "frame": None, "via": "panels",
-                    "reason": f"{len(rows)} 个面板里没有像地图的",
-                    "panels": rows, "panels_n": len(rows), "candidates": len(rows), "size": [w0, h0]}
-
+            # 面板里一个地图都没有 ≠ 整页没有图廓：真图里灰度 NDVI、单面板大图都栽过这里
+            # （`ndvi_map_gray` 逐块拆开判全过不了，整页扫反而能配成）。落到下面的整页路径再试一次。
+            panels_seen = rows
     scored = []
     for x1, y1, x2, y2 in rects:
         area = (x2 - x1) * (y2 - y1) / (W * H)
@@ -229,10 +250,13 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
         if min(cov) < 0.55:            # 边没闭合，不算图廓
             continue
         axis, ncol, edge = _inner_stats(img, dark, x1, y1, x2, y2)
-        ok = axis < thr_axis and ncol >= thr_colors and edge >= thr_edge
+        wf = _white_frac(img, x1, y1, x2, y2)
+        ok = axis < thr_axis and ncol >= thr_colors and edge >= thr_edge and wf <= thr_white
         reason = "图廓闭合"
         if not ok:
-            if axis >= thr_axis:
+            if wf > thr_white:
+                reason = f"框内白底占 {wf:.2f}，像留白很多的图表"
+            elif axis >= thr_axis:
                 reason = f"框内贯穿横线过多（{axis:.2f}），像图表轴线"
             elif ncol < thr_colors:
                 reason = f"框内只有 {ncol} 块成片颜色，像单色图表"
@@ -240,7 +264,7 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
                 reason = f"框内边缘强度 {edge:.2f} 偏低，像白底细线图"
         scored.append({"rect": [x1, y1, x2, y2], "area": round(area, 3), "edge": cov,
                        "axis": round(axis, 3), "colors": ncol, "edge_strength": edge,
-                       "ok": ok, "reason": reason})
+                       "white_frac": round(wf, 3), "ok": ok, "reason": reason})
     scored.sort(key=lambda r: -r["area"])
 
     good = [s for s in scored if s["ok"]]
@@ -252,9 +276,10 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
             area = (x2 - x1) * (y2 - y1) / (W * H)
             if area >= min_area and aspect[0] <= (x2 - x1) / max(y2 - y1, 1) <= aspect[1]:
                 axis, ncol, edge = _inner_stats(img, dark, x1, y1, x2, y2)
+                wf = _white_frac(img, x1, y1, x2, y2)
                 # 兜底路径不用「贯穿横线」判据：栅格底图（NDVI 这类）每行都可能有长水平边，
                 # 加密到 0.41 会被误杀；这里改用「色块多 + 边缘极强」这一对栅格图独有的特征。
-                ok = ncol >= 4 and edge >= 4.0
+                ok = ncol >= 4 and edge >= 4.0 and wf <= thr_white
                 good = [{"rect": [x1, y1, x2, y2], "area": round(area, 3),
                          "edge": _edge_cover(dark, x1, y1, x2, y2), "axis": round(axis, 3),
                          "colors": ncol, "edge_strength": edge, "ok": ok,
@@ -265,9 +290,15 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
     to_px = to_px_early
 
     if not good:
-        return {"file": str(path), "has_map": False, "frame": None, "via": None,
-                "reason": scored[0]["reason"] if scored else "没有闭合的图廓矩形",
-                "candidates": len(scored), "size": [w0, h0]}
+        out = {"file": str(path), "has_map": False, "frame": None, "via": None,
+               "reason": scored[0]["reason"] if scored else "没有闭合的图廓矩形",
+               "candidates": len(scored), "size": [w0, h0]}
+        if panels_seen:
+            out["via"] = "panels"
+            out["reason"] = f"{len(panels_seen)} 个面板里没有像地图的，整页也没配成图廓"
+            out["panels"] = panels_seen
+            out["panels_n"] = len(panels_seen)
+        return out
 
     top = good[0]
     out = {"file": str(path), "has_map": True, "frame": to_px(top["rect"]), "via": via,
@@ -411,9 +442,14 @@ def main():
     ap.add_argument("--assign", default="", metavar="DETS_JSON",
                     help="读 detect.py 落盘的 JSON，把框按面板归类")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--thr-white", dest="thr_white", type=float, default=None,
+                    help="框内白底占比上限（默认 0.60，由真图集定：12 张真图最高 0.494，图表多在 0.38 以上）")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
+    if args.thr_white is not None:
+        global THR_WHITE
+        THR_WHITE = args.thr_white
     if args.eval:
         run_eval(args.eval, args.out)
         return

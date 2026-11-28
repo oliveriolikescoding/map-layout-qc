@@ -213,21 +213,27 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 - 标注由渲染器直出（`make_frame_annots.py`）：合成 800 张 + 拟真 20 张，每图 1 个图廓框，
   走 `ax.get_window_extent(renderer)` 拿绘制后的真实轴框（`set_aspect` 会改动 axrect，不能直接算）。
 - 闸门三步：闭合矩形（四边覆盖率 ≥ 0.55、长宽比 0.5–2.6、面积 ≥ 0.10）→ 框内像不像地图
-  （贯穿横线 < 0.30、成片色块 ≥ 4、边缘强度 ≥ 1.3）→ 亮灰发丝图廓兜底（最大非白连通块，色块 ≥ 4 且边缘 ≥ 4）。
+  （贯穿横线 < 0.30、成片色块 ≥ 4、边缘强度 ≥ 1.3、白底占比 ≤ 0.60）→ 亮灰发丝图廓兜底（最大非白连通块，色块 ≥ 4 且边缘 ≥ 4）。
 - 实测：合成 train/val/test 与拟真 20 张**放行率 1.000、IoU 0.9957–0.9958、IoU≥0.75 占比 1.000**；
-  真图 3/3 放行（`life`、`ndvi` 走亮灰兜底）；反例 300 张图表页 frame 单独误放 3.7%，
+  真图 3/3 放行（`life`、`ndvi` 走亮灰兜底）；反例 300 张图表页 frame 单独误放 3.0%，
   与分类器版组合（`--gate-impl both`）**误放 0.0%**。
 
 ```bash
 .\run.ps1 frames                                            # 标注 + 三套评测一把跑
 python page_gate_frame.py --image 某图.png --panels         # 拼图页各面板各一框
 python page_gate_frame.py --image 某图.png --assign build/rp_real_x.json   # 框按面板归类 + 归属疑点
+python realpages.py collect                                 # 真图集收集 + 分类 + 复核工单 + 缩略图
 python detect.py --infer --image X.png --page-gate --gate-impl both
 python figure_doctor.py --image X.png --gate-impl frame
 ```
 
 拼图页现在能数面板（`life.png` 3 栏：地图 1 栏判为地图、两个图表栏判掉），
 并把检出框分到「某面板 / 页级」两桶；必需类不在地图面板时直接报归属疑点——这是 W15「图例框指错面板」的正面解。
+
+真图集（本仓 26 张成品图）把阈值从「合成自洽」拉回现实：地图 12 张里 6 张出框
+（有框的 9 张命中 6，另 3 张是整窗截图、本来就没有图廓），图表页 10 张误放 1；
+**框内白底占比 ≤ 0.60** 是唯一从真图统计出来、能压误放又不伤合成的判据（合成反例 3.7% → 3.0%）。
+真图漏检的 3 张全卡在「框内成片色块 2–3 块 < 阈值 4」——合成每张 6–8 块，这条件一直在自证，W17 换判据。
 
 注意 `--gate-clip` 默认不要开：图题、图注本来在图廓外，裁了就丢必需要素（sichuan 实测 5 框掉到 1 框）。
 细节与局限见 `docs/W16-框级闸门.md`。

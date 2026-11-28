@@ -1,0 +1,110 @@
+{
+ "n": 8,
+ "note": "gt 留空，逐张核完填 [x,y,w,h]；改过的把 status 写改成 edited",
+ "pages": [
+  {
+   "file": "metro-coverage-analysis__docs__对照-改版前.png",
+   "src": "metro-coverage-analysis/docs/对照-改版前.png",
+   "kind": "map",
+   "proposed_frame": [
+    764,
+    542,
+    1720,
+    2040
+   ],
+   "gt": null,
+   "status": "待核"
+  },
+  {
+   "file": "dem-30m-pack__sample__dem_hillshade.png",
+   "src": "dem-30m-pack/sample/dem_hillshade.png",
+   "kind": "map",
+   "proposed_frame": [
+    0,
+    0,
+    923,
+    923
+   ],
+   "gt": null,
+   "status": "待核"
+  },
+  {
+   "file": "dem-30m-pack__sample__cover.png",
+   "src": "dem-30m-pack/sample/cover.png",
+   "kind": "map",
+   "proposed_frame": [
+    68,
+    67,
+    543,
+    545
+   ],
+   "gt": null,
+   "status": "待核"
+  },
+  {
+   "file": "life-circle-accessibility__life_circle_layout.png",
+   "src": "life-circle-accessibility/life_circle_layout.png",
+   "kind": "map",
+   "proposed_frame": [
+    140,
+    188,
+    1405,
+    1558
+   ],
+   "gt": null,
+   "status": "待核"
+  },
+  {
+   "file": "ndvi-chengdu__ndvi_layout.png",
+   "src": "ndvi-chengdu/ndvi_layout.png",
+   "kind": "map",
+   "proposed_frame": [
+    138,
+    185,
+    1185,
+    1766
+   ],
+   "gt": null,
+   "status": "待核"
+  },
+  {
+   "file": "ndvi-chengdu__ndvi_map_gray.png",
+   "src": "ndvi-chengdu/ndvi_map_gray.png",
+   "kind": "map",
+   "proposed_frame": [
+    130,
+    371,
+    1087,
+    1628
+   ],
+   "gt": null,
+   "status": "待核"
+  },
+  {
+   "file": "地形海报工具包__示例输出__输出_山的影子.png",
+   "src": "地形海报工具包/示例输出/输出_山的影子.png",
+   "kind": "poster",
+   "proposed_frame": [
+    0,
+    0,
+    1079,
+    1439
+   ],
+   "gt": null,
+   "status": "待核"
+  },
+  {
+   "file": "地形海报工具包__示例输出__输出_山河岩彩.png",
+   "src": "地形海报工具包/示例输出/输出_山河岩彩.png",
+   "kind": "poster",
+   "proposed_frame": [
+    0,
+    0,
+    1079,
+    1439
+   ],
+   "gt": null,
+   "status": "待核"
+  }
+ ]
+}

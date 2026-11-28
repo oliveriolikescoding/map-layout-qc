@@ -22,6 +22,8 @@ build/*
 !build/gate_frame_fakereal.json
 !build/gate_frame_neg.json
 !build/frame_data.json
+!build/realpages.json
+!build/frame_manual.json
 !build/gate_cross_renderer.json
 !build/rp_01*.json
 !build/rp_real_*.json
@@ -36,6 +38,7 @@ model_mix/
 data_chart/
 data_comp/
 data_realmap/
+data_realpages/
 model_gate/
 
 data_fakereal/

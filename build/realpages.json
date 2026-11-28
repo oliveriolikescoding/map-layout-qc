@@ -1,0 +1,531 @@
+{
+ "n": 26,
+ "rows": [
+  {
+   "src": "metro-coverage-analysis/coverage_map.png",
+   "file": "metro-coverage-analysis__coverage_map.png",
+   "kind": "map",
+   "note": "地铁覆盖图，成品",
+   "has_map": false,
+   "frame": null,
+   "via": "panels",
+   "reason": "2 个面板里没有像地图的，整页也没配成图廓",
+   "panels_n": 2,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    4320,
+    2700
+   ]
+  },
+  {
+   "src": "metro-coverage-analysis/docs/对照-改版前.png",
+   "file": "metro-coverage-analysis__docs__对照-改版前.png",
+   "kind": "map",
+   "note": "同图改版前，做对照",
+   "has_map": true,
+   "frame": [
+    764,
+    542,
+    1720,
+    2040
+   ],
+   "via": "panels",
+   "reason": "2 个面板，其中 1 个像地图",
+   "panels_n": 2,
+   "colors": 5,
+   "edge_strength": 4.9,
+   "axis_density": 0.0,
+   "area_ratio": 0.238,
+   "size": [
+    5091,
+    2901
+   ]
+  },
+  {
+   "src": "coord-transform/cities_map.png",
+   "file": "coord-transform__cities_map.png",
+   "kind": "map",
+   "note": "城市点位置图",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    3507,
+    2481
+   ]
+  },
+  {
+   "src": "dem-30m-pack/sample/dem_hillshade.png",
+   "file": "dem-30m-pack__sample__dem_hillshade.png",
+   "kind": "map",
+   "note": "30m DEM 晕渲",
+   "has_map": true,
+   "frame": [
+    0,
+    0,
+    923,
+    923
+   ],
+   "via": "component",
+   "reason": "图廓闭合（亮灰线兜底）",
+   "panels_n": null,
+   "colors": 6,
+   "edge_strength": 21.27,
+   "axis_density": 1.0,
+   "area_ratio": 0.998,
+   "size": [
+    924,
+    924
+   ]
+  },
+  {
+   "src": "dem-30m-pack/sample/cover.png",
+   "file": "dem-30m-pack__sample__cover.png",
+   "kind": "map",
+   "note": "DEM 数据包封面图",
+   "has_map": true,
+   "frame": [
+    68,
+    67,
+    543,
+    545
+   ],
+   "via": "component",
+   "reason": "图廓闭合（亮灰线兜底）",
+   "panels_n": null,
+   "colors": 26,
+   "edge_strength": 24.0,
+   "axis_density": 0.587,
+   "area_ratio": 0.407,
+   "size": [
+    864,
+    842
+   ]
+  },
+  {
+   "src": "gis-interactive-map/docs/shot_1_overview.png",
+   "file": "gis-interactive-map__docs__shot_1_overview.png",
+   "kind": "map",
+   "note": "交互地图截图-全览",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    1600,
+    1000
+   ]
+  },
+  {
+   "src": "gis-interactive-map/docs/shot_2_layers.png",
+   "file": "gis-interactive-map__docs__shot_2_layers.png",
+   "kind": "map",
+   "note": "交互地图截图-图层",
+   "has_map": false,
+   "frame": null,
+   "via": "panels",
+   "reason": "3 个面板里没有像地图的，整页也没配成图廓",
+   "panels_n": 3,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    1600,
+    1000
+   ]
+  },
+  {
+   "src": "gis-interactive-map/docs/shot_3_popup.png",
+   "file": "gis-interactive-map__docs__shot_3_popup.png",
+   "kind": "map",
+   "note": "交互地图截图-弹窗",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    1600,
+    1000
+   ]
+  },
+  {
+   "src": "life-circle-accessibility/life_circle_layout.png",
+   "file": "life-circle-accessibility__life_circle_layout.png",
+   "kind": "map",
+   "note": "生活圈版式图",
+   "has_map": true,
+   "frame": [
+    140,
+    188,
+    1405,
+    1558
+   ],
+   "via": "lines",
+   "reason": "图廓闭合",
+   "panels_n": null,
+   "colors": 5,
+   "edge_strength": 9.28,
+   "axis_density": 0.0,
+   "area_ratio": 0.252,
+   "size": [
+    3507,
+    2480
+   ]
+  },
+  {
+   "src": "ndvi-chengdu/ndvi_layout.png",
+   "file": "ndvi-chengdu__ndvi_layout.png",
+   "kind": "map",
+   "note": "NDVI 版式图",
+   "has_map": true,
+   "frame": [
+    138,
+    185,
+    1185,
+    1766
+   ],
+   "via": "component",
+   "reason": "图廓闭合（亮灰线兜底）",
+   "panels_n": null,
+   "colors": 21,
+   "edge_strength": 31.06,
+   "axis_density": 0.04,
+   "area_ratio": 0.241,
+   "size": [
+    3507,
+    2480
+   ]
+  },
+  {
+   "src": "ndvi-chengdu/ndvi_map_gray.png",
+   "file": "ndvi-chengdu__ndvi_map_gray.png",
+   "kind": "map",
+   "note": "NDVI 灰度版",
+   "has_map": true,
+   "frame": [
+    130,
+    371,
+    1087,
+    1628
+   ],
+   "via": "component",
+   "reason": "图廓闭合（亮灰线兜底）",
+   "panels_n": null,
+   "colors": 7,
+   "edge_strength": 22.29,
+   "axis_density": 0.413,
+   "area_ratio": 0.204,
+   "size": [
+    3507,
+    2481
+   ]
+  },
+  {
+   "src": "sichuan-population-map/四川人口图3.png",
+   "kind": "map",
+   "status": "重复（= sichuan.png）",
+   "note": "四川人口第三版"
+  },
+  {
+   "src": "spatial-price-model/docs/fig_residual_map.png",
+   "file": "spatial-price-model__docs__fig_residual_map.png",
+   "kind": "map",
+   "note": "房价残差分布图",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    3180,
+    2580
+   ]
+  },
+  {
+   "src": "地形海报工具包/示例输出/输出_山的影子.png",
+   "file": "地形海报工具包__示例输出__输出_山的影子.png",
+   "kind": "poster",
+   "note": "地形海报-山的影子（非标准制图）",
+   "has_map": true,
+   "frame": [
+    0,
+    0,
+    1079,
+    1439
+   ],
+   "via": "component",
+   "reason": "图廓闭合（亮灰线兜底）",
+   "panels_n": null,
+   "colors": 5,
+   "edge_strength": 6.16,
+   "axis_density": 0.607,
+   "area_ratio": 0.998,
+   "size": [
+    1080,
+    1440
+   ]
+  },
+  {
+   "src": "地形海报工具包/示例输出/输出_山河岩彩.png",
+   "file": "地形海报工具包__示例输出__输出_山河岩彩.png",
+   "kind": "poster",
+   "note": "地形海报-山河岩彩（非标准制图）",
+   "has_map": true,
+   "frame": [
+    0,
+    0,
+    1079,
+    1439
+   ],
+   "via": "component",
+   "reason": "图廓闭合（亮灰线兜底）",
+   "panels_n": null,
+   "colors": 17,
+   "edge_strength": 7.89,
+   "axis_density": 0.024,
+   "area_ratio": 0.998,
+   "size": [
+    1080,
+    1440
+   ]
+  },
+  {
+   "src": "batch-ndvi/examples/out/batch_summary.png",
+   "file": "batch-ndvi__examples__out__batch_summary.png",
+   "kind": "chart",
+   "note": "批处理汇总图",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    3507,
+    1980
+   ]
+  },
+  {
+   "src": "geo-etl-pipeline/docs/fig_district_density.png",
+   "file": "geo-etl-pipeline__docs__fig_district_density.png",
+   "kind": "chart",
+   "note": "区县密度对比",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    2400,
+    2318
+   ]
+  },
+  {
+   "src": "geo-etl-pipeline/docs/fig_gap_rank.png",
+   "file": "geo-etl-pipeline__docs__fig_gap_rank.png",
+   "kind": "chart",
+   "note": "缺口排名",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    2875,
+    1490
+   ]
+  },
+  {
+   "src": "landuse-cnn/docs/fig_baseline_vs_cnn.png",
+   "file": "landuse-cnn__docs__fig_baseline_vs_cnn.png",
+   "kind": "chart",
+   "note": "基线 vs CNN 对比",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    3180,
+    1740
+   ]
+  },
+  {
+   "src": "landuse-cnn/docs/fig_confusion.png",
+   "file": "landuse-cnn__docs__fig_confusion.png",
+   "kind": "chart",
+   "note": "混淆矩阵",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "框内边缘强度 1.21 偏低，像白底细线图",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    2340,
+    2220
+   ]
+  },
+  {
+   "src": "landuse-cnn/docs/fig_gradcam.png",
+   "file": "landuse-cnn__docs__fig_gradcam.png",
+   "kind": "chart",
+   "note": "Grad-CAM 热区",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    2700,
+    1950
+   ]
+  },
+  {
+   "src": "landuse-cnn/docs/fig_samples.png",
+   "file": "landuse-cnn__docs__fig_samples.png",
+   "kind": "chart",
+   "note": "样本拼图",
+   "has_map": true,
+   "frame": [
+    290,
+    375,
+    2662,
+    1112
+   ],
+   "via": "lines",
+   "reason": "图廓闭合",
+   "panels_n": null,
+   "colors": 11,
+   "edge_strength": 3.58,
+   "axis_density": 0.0,
+   "area_ratio": 0.45,
+   "size": [
+    3180,
+    2070
+   ]
+  },
+  {
+   "src": "spatial-price-model/docs/fig_cv_gap.png",
+   "file": "spatial-price-model__docs__fig_cv_gap.png",
+   "kind": "chart",
+   "note": "交叉验证缺口",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    3780,
+    2220
+   ]
+  },
+  {
+   "src": "spatial-price-model/docs/fig_feature_importance.png",
+   "file": "spatial-price-model__docs__fig_feature_importance.png",
+   "kind": "chart",
+   "note": "特征重要度",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    3480,
+    2160
+   ]
+  },
+  {
+   "src": "metro-coverage-analysis/docs/字体对比-选型.png",
+   "file": "metro-coverage-analysis__docs__字体对比-选型.png",
+   "kind": "chart",
+   "note": "字体选型对照页",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    4320,
+    3300
+   ]
+  },
+  {
+   "src": "life-circle-accessibility/docs/灰度检查.png",
+   "file": "life-circle-accessibility__docs__灰度检查.png",
+   "kind": "chart",
+   "note": "灰度检查页",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    1382,
+    945
+   ]
+  }
+ ]
+}
