@@ -63,6 +63,11 @@ MANIFEST = [
 PRESET = {
     "metro-coverage-analysis__docs__对照-改版前.png":
         ("已核-误框", "满版地图、页面本无图廓，闸门框住了中间那块标注文字；gt 记 None，不进 IoU"),
+    "dem-30m-pack__sample__cover.png": ("已核-通过", "四边压线（2026-11-28 人工看图确认）"),
+    "life-circle-accessibility__life_circle_layout.png":
+        ("已核-通过", "人工看图确认，某一边目测差 1 px（±1 在容差内，见 check_frames.py 的边偏移测量）"),
+    "ndvi-chengdu__ndvi_layout.png": ("已核-通过", "四边压线（2026-11-28 人工看图确认）"),
+    "ndvi-chengdu__ndvi_map_gray.png": ("已核-通过", "四边压线（2026-11-28 人工看图确认）"),
 }
 
 

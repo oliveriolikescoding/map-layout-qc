@@ -239,6 +239,7 @@ python figure_doctor.py --image X.png --gate-impl frame
 `gate_cls_real.py` 把真图 13 页（8 正 5 负）加进训练集重训后：合成 test 1.000、**真图留出 7 正 4 负全对**、
 合成图表 300 零误放，全量 23 张真图 14 正 ≥0.98 / 9 负 ≤0.003。`model_gate/best.pt` 已换成新权重（旧权重备份 `best_synth.pt`）。
 模型管「是不是地图页」，框级闸门管「框在哪」，产品口径走 `--gate-impl both`。
+人工核验（2026-11-28）：4 张出框的页全过（`life_circle_layout` 目测 1 px），`对照-改版前` 判误框，其余标无图廓。
 
 注意 `--gate-clip` 默认不要开：图题、图注本来在图廓外，裁了就丢必需要素（sichuan 实测 5 框掉到 1 框）。
 细节与局限见 `docs/W16-框级闸门.md`。

@@ -36,8 +36,8 @@
     545
    ],
    "gt": null,
-   "status": "待核",
-   "note": ""
+   "status": "已核-通过",
+   "note": "四边压线（2026-11-28 人工看图确认）"
   },
   {
    "file": "life-circle-accessibility__life_circle_layout.png",
@@ -50,8 +50,8 @@
     1558
    ],
    "gt": null,
-   "status": "待核",
-   "note": ""
+   "status": "已核-通过",
+   "note": "人工看图确认，某一边目测差 1 px（±1 在容差内，见 check_frames.py 的边偏移测量）"
   },
   {
    "file": "ndvi-chengdu__ndvi_layout.png",
@@ -64,8 +64,8 @@
     1766
    ],
    "gt": null,
-   "status": "待核",
-   "note": ""
+   "status": "已核-通过",
+   "note": "四边压线（2026-11-28 人工看图确认）"
   },
   {
    "file": "ndvi-chengdu__ndvi_map_gray.png",
@@ -78,8 +78,8 @@
     1628
    ],
    "gt": null,
-   "status": "待核",
-   "note": ""
+   "status": "已核-通过",
+   "note": "四边压线（2026-11-28 人工看图确认）"
   },
   {
    "file": "地形海报工具包__示例输出__输出_山的影子.png",
