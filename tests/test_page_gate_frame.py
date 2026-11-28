@@ -84,3 +84,36 @@ def test_real_page_fallback():
     r = G.analyze(p)
     assert r["has_map"], f"life.png 被拦下：{r['reason']}"
     assert r["via"] in ("lines", "component")
+
+
+def test_panels_enumeration():
+    """拼图页：life 三栏应被数成 3 个面板，且只有地图那栏被标成 is_map。"""
+    p = os.path.join(ROOT, "data_realmap", "images", "life.png")
+    _need(p)
+    r = G.analyze(p, panels=True)
+    assert r["has_map"] and r.get("via") == "panels"
+    assert r["panels_n"] == 3, r.get("panels_n")
+    assert sum(1 for x in r["panels"] if x["is_map"]) == 1
+
+
+def test_assign_buckets():
+    """归属：框要么进某个面板，要么进页级，不能凭空消失。"""
+    panels = [{"frame": [0, 0, 100, 100], "is_map": True},
+              {"frame": [200, 0, 100, 100], "is_map": False}]
+    dets = [{"category": "legend", "score": 0.9, "bbox": [10, 10, 20, 20]},
+            {"category": "legend", "score": 0.8, "bbox": [210, 10, 20, 20]},
+            {"category": "caption", "score": 0.7, "bbox": [400, 400, 40, 20]}]
+    a = G.assign(dets, panels)
+    assert a["map_panel_found"] == ["legend"]
+    assert [p["found"] for p in a["panels"]][1] == ["legend"]
+    assert a["page_level_found"] == ["caption"]
+    assert any("legend" in w for w in a["warn"]) is False   # 地图面板已有图例，不该报归属疑点
+
+
+def test_assign_warns_when_legend_off_map_panel():
+    """图例只出现在非地图面板时报归属疑点——这正是 W15「life 图例框指错」的形态。"""
+    panels = [{"frame": [0, 0, 100, 100], "is_map": True},
+              {"frame": [200, 0, 100, 100], "is_map": False}]
+    dets = [{"category": "legend", "score": 0.9, "bbox": [210, 10, 20, 20]}]
+    a = G.assign(dets, panels)
+    assert any(w.startswith("legend") for w in a["warn"])

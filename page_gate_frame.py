@@ -130,6 +130,48 @@ def _component_frame(img, min_area=0.08, thr=250):
     return [x, y, x + w, y + h]
 
 
+def _component_panels(img, min_area=0.03, thr=250, max_n=6, aspect=(0.3, 3.3)):
+    """拼图页枚举：把页面里几个大的非白连通块各当作一个面板（图廓 + 面板内家具）。
+
+    和 `_component_frame` 同一招，只是不只取最大的那个。真图 `life.png` 三个面板
+    （地图 0.21、两栏图表 0.05 / 0.045）都能被这一条捞出来，而暗线路径一个都配不成。
+    面积下限 0.03 是经验值：低于它基本是图例块、色标块，不是面板。
+    """
+    from scipy import ndimage
+    a = np.asarray(img.convert("L"))
+    mask = a < thr
+    lab, n = ndimage.label(mask, structure=np.ones((3, 3)))
+    if n == 0:
+        return []
+    sizes = ndimage.sum(mask, lab, range(1, n + 1))
+    tot = mask.size
+    boxes = []
+    for k in np.argsort(sizes)[::-1][:max_n * 4]:
+        if sizes[k] / tot < min_area:
+            break
+        ys, xs = np.where(lab == k + 1)
+        x, y = int(xs.min()), int(ys.min())
+        w, h = int(xs.max()) - x + 1, int(ys.max()) - y + 1
+        if not (aspect[0] <= w / max(h, 1) <= aspect[1]):
+            continue
+        if any(_overlap_frac([x, y, w, h], b) > 0.6 for b in boxes):
+            continue                      # 套着的（面板里更大的块）只留外层
+        boxes.append([x, y, w, h])
+        if len(boxes) >= max_n:
+            break
+    return sorted(boxes, key=lambda b: (b[1] // max(1, img.size[1] // 3), b[0]))
+
+
+def _overlap_frac(a, b):
+    """a 被 b 覆盖的面积占比（用于去嵌套）。"""
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    x1, y1 = max(ax, bx), max(ay, by)
+    x2, y2 = min(ax + aw, bx + bw), min(ay + ah, by + bh)
+    inter = max(0, x2 - x1) * max(0, y2 - y1)
+    return inter / max(aw * ah, 1)
+
+
 def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr_colors=4,
             thr_edge=1.3, aspect=(0.5, 2.6)):
 
@@ -141,6 +183,41 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
     dark = np.asarray(img.convert("L")) < 200
 
     rects = _rect_candidates(dark, W, H)
+    src_scale = 1.0 / scale
+
+    def to_px_early(r):
+        x, y, w, h = r[0], r[1], r[2] - r[0], r[3] - r[1]
+        return [int(round(x * src_scale)), int(round(y * src_scale)),
+                int(round(w * src_scale)), int(round(h * src_scale))]
+
+    if panels:                                  # 拼图页：先把面板数出来，再判每个面板像不像地图
+        pboxes = _component_panels(img)
+        if len(pboxes) >= 2:
+            rows = []
+            for bx in pboxes:
+                x, y, w, h = bx
+                axis, ncol, edge = _inner_stats(img, dark, x, y, x + w, y + h)
+                # 面板级判据比整页更严：拼图页里表格栏、柱状栏与地图栏并排，
+                # 「色块 + 边缘」两条会被柱状图蹭过去（实测 life 的 (b)(c) 都蹭到过）。
+                ok = (axis < thr_axis and ncol >= thr_colors and edge >= 4.0) or \
+                     (ncol >= 10 and edge >= 8.0)          # 栅格底图（NDVI 这类）
+                rows.append({"frame": to_px_early([x, y, x + w, y + h]),
+                             "area_ratio": round(w * h / (W * H), 3),
+                             "axis_density": round(axis, 3), "colors": ncol,
+                             "edge_strength": edge, "is_map": bool(ok)})
+            maps = [r for r in rows if r["is_map"]]
+            maps.sort(key=lambda r: -r["area_ratio"])
+            if maps:
+                return {"file": str(path), "has_map": True, "frame": maps[0]["frame"],
+                        "via": "panels", "reason": f"{len(rows)} 个面板，其中 {len(maps)} 个像地图",
+                        "panels": rows, "panels_n": len(rows),
+                        "area_ratio": maps[0]["area_ratio"], "axis_density": maps[0]["axis_density"],
+                        "colors": maps[0]["colors"], "edge_strength": maps[0]["edge_strength"],
+                        "candidates": len(rows), "size": [w0, h0]}
+            return {"file": str(path), "has_map": False, "frame": None, "via": "panels",
+                    "reason": f"{len(rows)} 个面板里没有像地图的",
+                    "panels": rows, "panels_n": len(rows), "candidates": len(rows), "size": [w0, h0]}
+
     scored = []
     for x1, y1, x2, y2 in rects:
         area = (x2 - x1) * (y2 - y1) / (W * H)
@@ -185,12 +262,7 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
                                    f"兜底框内不像地图（色 {ncol} / 边 {edge:.2f} / 轴 {axis:.2f}）"}]
                 via = "component"
     good = [g for g in good if g["ok"]]
-    src_scale = 1.0 / scale
-
-    def to_px(r):
-        x, y, w, h = r[0], r[1], r[2] - r[0], r[3] - r[1]
-        return [int(round(x * src_scale)), int(round(y * src_scale)),
-                int(round(w * src_scale)), int(round(h * src_scale))]
+    to_px = to_px_early
 
     if not good:
         return {"file": str(path), "has_map": False, "frame": None, "via": None,
@@ -203,8 +275,49 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
            "axis_density": top["axis"], "colors": top["colors"],
            "edge_strength": top["edge_strength"], "candidates": len(scored), "size": [w0, h0]}
     if panels:
-        out["panels"] = [to_px(s["rect"]) for s in good]
+        out["panels"] = [to_px_early(s["rect"]) for s in good]
     return out
+
+
+# ---------------------------------------------------------------- 面板归属
+def assign(dets, panels, slack=8):
+    """把检出的六类框按中心点归到各面板，顺带报每个面板缺什么。
+
+    W15 遗留的「life 图例框指到面板小图例」就是典型：框检出得没错，但没说是哪个面板的，
+    于是主图图例的值被右侧栏的小图例顶掉。这里给每个面板独立一套「有/缺」，
+    下游可以只看地图面板（`is_map` 为真的那些）。
+    """
+    rows = [{"frame": p["frame"], "is_map": p.get("is_map"), "boxes": []} for p in panels]
+    page_level = []
+    for d in dets:
+        x, y, w, h = d["bbox"]
+        cx, cy = x + w / 2, y + h / 2
+        for r in rows:
+            sx, sy, sw, sh = r["frame"]
+            if sx - slack <= cx <= sx + sw + slack and sy - slack <= cy <= sy + sh + slack:
+                r["boxes"].append({"category": d["category"], "score": d.get("score"),
+                                   "bbox": [round(v, 1) for v in d["bbox"]]})
+                break
+        else:
+            page_level.append({"category": d["category"], "score": d.get("score"),
+                               "bbox": [round(v, 1) for v in d["bbox"]]})
+    for r in rows:
+        r["found"] = sorted({b["category"] for b in r["boxes"]})
+    map_rows = [r for r in rows if r["is_map"]]
+    head = map_rows[0] if map_rows else (rows[0] if rows else None)
+    warn = []
+    if len(rows) > 1 and head:
+        for cat in ("legend", "north"):
+            in_map = cat in head["found"]
+            elsewhere = any(cat in r["found"] for r in rows if r is not head) or \
+                        any(b["category"] == cat for b in page_level)
+            if not in_map and elsewhere:
+                warn.append(f"{cat} 不在地图面板，落在页级或其它面板——归属需人工看一眼")
+    return {"n_panels": len(rows), "panels": rows,
+            "page_level": page_level, "page_level_found": sorted({b["category"] for b in page_level}),
+            "map_panel": head["frame"] if head else None,
+            "map_panel_found": head["found"] if head else [],
+            "warn": warn}
 
 
 # ---------------------------------------------------------------- 留出集评测
@@ -295,6 +408,8 @@ def main():
                     help="跑留出集：--eval test / --eval val / --eval train")
     ap.add_argument("--eval-neg", dest="eval_neg", nargs="?", const="data_chart/images", default=None,
                     help="跑反例集（默认 data_chart/images）")
+    ap.add_argument("--assign", default="", metavar="DETS_JSON",
+                    help="读 detect.py 落盘的 JSON，把框按面板归类")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
@@ -304,6 +419,13 @@ def main():
         return
     if args.eval_neg:
         run_eval_neg(args.eval_neg, args.limit, "build/gate_frame_neg.json")
+        return
+    if args.assign and args.image:
+        res = json.load(open(args.assign, encoding="utf-8"))
+        r = analyze(args.image[0], panels=True)
+        a = assign(res.get("detections", []), r.get("panels", []))
+        out = dict(a, gate={k: r.get(k) for k in ("has_map", "frame", "via", "reason", "panels_n")})
+        print(json.dumps(out, ensure_ascii=False, indent=1))
         return
     for p in args.image:
         r = analyze(p, min_area=args.min_area, panels=args.panels)

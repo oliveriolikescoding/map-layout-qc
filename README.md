@@ -221,9 +221,13 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 ```bash
 .\run.ps1 frames                                            # 标注 + 三套评测一把跑
 python page_gate_frame.py --image 某图.png --panels         # 拼图页各面板各一框
+python page_gate_frame.py --image 某图.png --assign build/rp_real_x.json   # 框按面板归类 + 归属疑点
 python detect.py --infer --image X.png --page-gate --gate-impl both
 python figure_doctor.py --image X.png --gate-impl frame
 ```
+
+拼图页现在能数面板（`life.png` 3 栏：地图 1 栏判为地图、两个图表栏判掉），
+并把检出框分到「某面板 / 页级」两桶；必需类不在地图面板时直接报归属疑点——这是 W15「图例框指错面板」的正面解。
 
 注意 `--gate-clip` 默认不要开：图题、图注本来在图廓外，裁了就丢必需要素（sichuan 实测 5 框掉到 1 框）。
 细节与局限见 `docs/W16-框级闸门.md`。
