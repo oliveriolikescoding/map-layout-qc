@@ -1,0 +1,73 @@
+{
+ "file": "data_fakereal/images/realpage_0113.png",
+ "width": 2468,
+ "height": 1655,
+ "infer_short_side": 400,
+ "tiles": 2,
+ "ocr_text": true,
+ "page_gate": {
+  "file": "data_fakereal/images/realpage_0113.png",
+  "has_map": true,
+  "p_map": 1.0,
+  "thr": 0.25,
+  "tiles": 0,
+  "fallback": null
+ },
+ "n_boxes": 5,
+ "detections": [
+  {
+   "category": "north",
+   "bbox": [
+    1639.8,
+    332.4,
+    62.6,
+    86.8
+   ],
+   "score": 0.9973
+  },
+  {
+   "category": "legend",
+   "bbox": [
+    1808.2,
+    369.3,
+    202.0,
+    219.0
+   ],
+   "score": 0.9835
+  },
+  {
+   "category": "scalebar",
+   "bbox": [
+    211.0,
+    1305.7,
+    378.0,
+    52.1
+   ],
+   "score": 0.9829
+  },
+  {
+   "category": "caption",
+   "bbox": [
+    761.3,
+    1513.4,
+    404.3,
+    32.0
+   ],
+   "score": 0.8997,
+   "source": "ocr",
+   "text": "图8四川省人口密度分区示意"
+  },
+  {
+   "category": "note",
+   "bbox": [
+    134.3,
+    1595.9,
+    990.2,
+    24.6
+   ],
+   "score": 0.8988,
+   "source": "ocr",
+   "text": "注：共21个市州，单位万人，按6档自然间断分级；数据来源：第七次全国人口普查；本图为示意性专题图。"
+  }
+ ]
+}

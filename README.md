@@ -235,3 +235,22 @@ python figure_doctor.py --image 某图.png --no-cite         # 缺项不带参�
 ## 八、依赖
 
 `matplotlib`、`numpy`、`scipy`、`Pillow`、`torch`、`torchvision`，走 OCR 分支时另需 `rapidocr-onnxruntime`（模型随包内置，首次调用不必联网）。base 环境是 CPU 版：matplotlib 3.11.2、numpy 2.5.5、scipy 1.18.1、torch 2.15.0+cpu、torchvision 0.29.2+cpu；训练走独立 `gpu` 环境（conda，Python 3.10 + torch 2.6.0+cu124，RTX 2070 8 GB，`--device auto`）。本机页面文件只有 4.2 GB、提交内存余量约 4 GB，所以 `--pin`（锁页内存）默认关闭：开锁页再叠 `workers>0` 会 `cublasCreate` 失败；只开 `--workers 4`、不锁页则正常（1455 报错是锁页 + 多 worker 一起时的表现）。
+
+## 九、一键复跑（`run.ps1`）
+
+依赖清单在 `requirements.txt`（base 环境 CPU 也够跑数据、规则基线、推理；`geopandas` 只在重渲拟真图件时需要）。
+
+```powershell
+.\run.ps1 env        # 查解释器与依赖（缺哪个会直接点名）
+.\run.ps1 synth      # 重渲 800 张合成图件 + 数据自检
+.\run.ps1 rules      # 规则法基线 + 评测，无需权重，CPU 约 1 min（复现 mAP@0.5 = 0.8142）
+.\run.ps1 train      # 训练 600 步（有卡自动用卡，CPU 约 21 min）
+.\run.ps1 eval       # 模型在 test 上的评测（需 model/best.pt）
+.\run.ps1 cross      # 跨版式 25 张（inside_r）
+.\run.ps1 fakereal   # 重渲 20 张拟真图件 + 闸门留出验证
+.\run.ps1 doctor     # 体检 CLI 跑一张样例
+.\run.ps1 test       # 单测（5 条）
+```
+
+权重（`model/best.pt` 等 145 MB）与合成图件都不入仓：新机器要复现模型指标，路径是 `synth` → `train` → `eval`；只想验规则法跑 `rules` 一步就够。`run.cmd` 是同一脚本的 cmd 薄壳，`run.cmd rules` 等价。
+

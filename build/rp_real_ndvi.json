@@ -1,0 +1,63 @@
+{
+ "file": "C:\\Users\\kitagawa\\Documents\\GIS专题\\ndvi-chengdu\\ndvi_map.png",
+ "width": 3507,
+ "height": 2481,
+ "infer_short_side": 400,
+ "tiles": 2,
+ "ocr_text": true,
+ "page_gate": {
+  "file": "C:\\Users\\kitagawa\\Documents\\GIS专题\\ndvi-chengdu\\ndvi_map.png",
+  "has_map": true,
+  "p_map": 0.9488,
+  "thr": 0.25,
+  "tiles": 0,
+  "fallback": null
+ },
+ "n_boxes": 4,
+ "detections": [
+  {
+   "category": "legend",
+   "bbox": [
+    1288.1,
+    1310.5,
+    286.0,
+    146.2
+   ],
+   "score": 0.8702
+  },
+  {
+   "category": "legend",
+   "bbox": [
+    892.6,
+    1705.2,
+    298.9,
+    305.5
+   ],
+   "score": 0.5406
+  },
+  {
+   "category": "caption",
+   "bbox": [
+    1295.7,
+    2132.1,
+    917.4,
+    52.9
+   ],
+   "score": 0.8975,
+   "source": "ocr",
+   "text": "图1成都城区植被覆盖度（NDVI）与年际变化"
+  },
+  {
+   "category": "note",
+   "bbox": [
+    136.1,
+    2285.4,
+    3135.8,
+    163.9
+   ],
+   "score": 0.8949,
+   "source": "ocr",
+   "text": "低（0.39，覆盖34%）；两期原始△NDVI中位+0.125，扣除该中位偏移后改善37%、退化36%、基本稳定27%；"
+  }
+ ]
+}

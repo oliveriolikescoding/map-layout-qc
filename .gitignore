@@ -17,6 +17,10 @@ build/*
 !build/eval_mix_cross.json
 !build/real_samples.json
 !build/page_gate.json
+!build/gate_fakereal.json
+!build/gate_cross_renderer.json
+!build/rp_01*.json
+!build/rp_real_*.json
 docs/_*.png
 docs/_*.py
 fonts/

@@ -1,0 +1,73 @@
+{
+ "file": "data_fakereal/images/realpage_0116.png",
+ "width": 2467,
+ "height": 1641,
+ "infer_short_side": 400,
+ "tiles": 2,
+ "ocr_text": true,
+ "page_gate": {
+  "file": "data_fakereal/images/realpage_0116.png",
+  "has_map": true,
+  "p_map": 1.0,
+  "thr": 0.25,
+  "tiles": 0,
+  "fallback": null
+ },
+ "n_boxes": 5,
+ "detections": [
+  {
+   "category": "north",
+   "bbox": [
+    1631.6,
+    324.3,
+    65.1,
+    95.0
+   ],
+   "score": 0.993
+  },
+  {
+   "category": "scalebar",
+   "bbox": [
+    218.3,
+    1293.3,
+    368.8,
+    49.3
+   ],
+   "score": 0.9856
+  },
+  {
+   "category": "legend",
+   "bbox": [
+    1523.0,
+    1189.4,
+    190.7,
+    171.8
+   ],
+   "score": 0.9585
+  },
+  {
+   "category": "caption",
+   "bbox": [
+    743.6,
+    1499.4,
+    438.9,
+    35.4
+   ],
+   "score": 0.8997,
+   "source": "ocr",
+   "text": "图5四川省各市州常住人口分布"
+  },
+  {
+   "category": "note",
+   "bbox": [
+    135.5,
+    1582.4,
+    987.3,
+    24.4
+   ],
+   "score": 0.8995,
+   "source": "ocr",
+   "text": "注：共21个市州，单位万人，按6档自然间断分级；数据来源：第七次全国人口普查；本图为示意性专题图。"
+  }
+ ]
+}

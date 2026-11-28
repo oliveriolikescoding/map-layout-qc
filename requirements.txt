@@ -1,0 +1,17 @@
+# map-layout-qc 运行依赖
+# base 环境（CPU）：python 3.10+，装下面这些就够跑数据、规则基线、推理（CPU）
+matplotlib>=3.6
+numpy>=1.24
+scipy>=1.10
+Pillow>=9.0
+torch>=2.0
+torchvision>=0.15
+
+# 走 OCR 文字分支（--ocr-text）时必需；模型随包内置，首次调用不必联网
+rapidocr-onnxruntime>=1.3
+
+# 仅 make_realpage.py（拟真图件渲染器）需要；不跑它就可不装
+geopandas>=0.14
+
+# 跑单测
+pytest>=7.0

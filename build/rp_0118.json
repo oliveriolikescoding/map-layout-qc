@@ -1,0 +1,73 @@
+{
+ "file": "data_fakereal/images/realpage_0118.png",
+ "width": 2583,
+ "height": 1728,
+ "infer_short_side": 400,
+ "tiles": 2,
+ "ocr_text": true,
+ "page_gate": {
+  "file": "data_fakereal/images/realpage_0118.png",
+  "has_map": true,
+  "p_map": 1.0,
+  "thr": 0.25,
+  "tiles": 0,
+  "fallback": null
+ },
+ "n_boxes": 5,
+ "detections": [
+  {
+   "category": "north",
+   "bbox": [
+    1709.9,
+    340.0,
+    75.0,
+    97.9
+   ],
+   "score": 0.9923
+  },
+  {
+   "category": "legend",
+   "bbox": [
+    1889.5,
+    381.6,
+    210.5,
+    199.9
+   ],
+   "score": 0.9805
+  },
+  {
+   "category": "scalebar",
+   "bbox": [
+    225.8,
+    1362.1,
+    225.4,
+    48.6
+   ],
+   "score": 0.8999
+  },
+  {
+   "category": "caption",
+   "bbox": [
+    790.3,
+    1580.1,
+    437.4,
+    33.4
+   ],
+   "score": 0.8997,
+   "source": "ocr",
+   "text": "图3四川省各市州常住人口分布"
+  },
+  {
+   "category": "note",
+   "bbox": [
+    140.6,
+    1666.3,
+    747.3,
+    25.7
+   ],
+   "score": 0.8957,
+   "source": "ocr",
+   "text": "注：色阶由浅到深表示人口规模递增；市州名称取简称，标注点位于面要素内部。"
+  }
+ ]
+}

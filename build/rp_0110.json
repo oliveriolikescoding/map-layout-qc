@@ -1,0 +1,73 @@
+{
+ "file": "data_fakereal/images/realpage_0110.png",
+ "width": 2610,
+ "height": 1795,
+ "infer_short_side": 400,
+ "tiles": 2,
+ "ocr_text": true,
+ "page_gate": {
+  "file": "data_fakereal/images/realpage_0110.png",
+  "has_map": true,
+  "p_map": 1.0,
+  "thr": 0.25,
+  "tiles": 0,
+  "fallback": null
+ },
+ "n_boxes": 5,
+ "detections": [
+  {
+   "category": "north",
+   "bbox": [
+    1755.3,
+    368.9,
+    66.9,
+    91.9
+   ],
+   "score": 0.9968
+  },
+  {
+   "category": "scalebar",
+   "bbox": [
+    209.8,
+    1416.5,
+    403.6,
+    51.8
+   ],
+   "score": 0.9721
+  },
+  {
+   "category": "legend",
+   "bbox": [
+    1909.2,
+    397.6,
+    200.3,
+    234.6
+   ],
+   "score": 0.9652
+  },
+  {
+   "category": "caption",
+   "bbox": [
+    815.6,
+    1642.4,
+    406.5,
+    33.9
+   ],
+   "score": 0.8997,
+   "source": "ocr",
+   "text": "图7四川省市州人口分级统计"
+  },
+  {
+   "category": "note",
+   "bbox": [
+    142.1,
+    1731.1,
+    745.9,
+    26.1
+   ],
+   "score": 0.8994,
+   "source": "ocr",
+   "text": "注：色阶由浅到深表示人口规模递增；市州名称取简称，标注点位于面要素内部。"
+  }
+ ]
+}
