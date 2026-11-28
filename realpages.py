@@ -46,7 +46,8 @@ MANIFEST = [
     ("地形海报工具包/示例输出/输出_山的影子.png", "poster", "地形海报-山的影子（非标准制图）"),
     ("地形海报工具包/示例输出/输出_山河岩彩.png", "poster", "地形海报-山河岩彩（非标准制图）"),
     ("batch-ndvi/examples/out/batch_summary.png", "chart", "批处理汇总图"),
-    ("geo-etl-pipeline/docs/fig_district_density.png", "chart", "区县密度对比"),
+    ("geo-etl-pipeline/docs/fig_district_density.png", "map", "成都区县设施密度分级图（文件名像图表，其实是地图）"),
+    ("life-circle-accessibility/docs/灰度检查.png", "map", "灰度检查页：整页就是灰度图面，无图廓"),
     ("geo-etl-pipeline/docs/fig_gap_rank.png", "chart", "缺口排名"),
     ("landuse-cnn/docs/fig_baseline_vs_cnn.png", "chart", "基线 vs CNN 对比"),
     ("landuse-cnn/docs/fig_confusion.png", "chart", "混淆矩阵"),
@@ -55,7 +56,6 @@ MANIFEST = [
     ("spatial-price-model/docs/fig_cv_gap.png", "chart", "交叉验证缺口"),
     ("spatial-price-model/docs/fig_feature_importance.png", "chart", "特征重要度"),
     ("metro-coverage-analysis/docs/字体对比-选型.png", "chart", "字体选型对照页"),
-    ("life-circle-accessibility/docs/灰度检查.png", "chart", "灰度检查页"),
 ]
 
 

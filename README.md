@@ -223,6 +223,7 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 python page_gate_frame.py --image 某图.png --panels         # 拼图页各面板各一框
 python page_gate_frame.py --image 某图.png --assign build/rp_real_x.json   # 框按面板归类 + 归属疑点
 python realpages.py collect                                 # 真图集收集 + 分类 + 复核工单 + 缩略图
+python gate_cls_real.py --epochs 4 --out model_gate/real_v2.pt   # 闸门重训（真图进训练集）
 python detect.py --infer --image X.png --page-gate --gate-impl both
 python figure_doctor.py --image X.png --gate-impl frame
 ```
@@ -230,10 +231,14 @@ python figure_doctor.py --image X.png --gate-impl frame
 拼图页现在能数面板（`life.png` 3 栏：地图 1 栏判为地图、两个图表栏判掉），
 并把检出框分到「某面板 / 页级」两桶；必需类不在地图面板时直接报归属疑点——这是 W15「图例框指错面板」的正面解。
 
-真图集（本仓 26 张成品图）把阈值从「合成自洽」拉回现实：地图 12 张里出框 6，
-但逐张核下来**有图廓的 8 张只对了 4 张、误框 1、漏检 3**，另有 4 张本来就没有图廓（3 张整窗截图 + 1 张满版晕渲）；
-图表页 10 张误放 1。**框内白底占比 ≤ 0.60** 是唯一从真图统计出来、能压误放又不伤合成的判据（合成反例 3.7% → 3.0%）。
-漏检与误框同源：都卡在「框内成片色块 2–3 块 < 阈值 4」——合成每张 6–8 块，这条件在真图里既杀掉真框、又放过文字块，W17 换判据。
+真图集（本仓 26 张成品图）把阈值从「合成自洽」拉回现实：地图 14 张里**有图廓的 7 张只对了 4、无图廓的 7 张错框 1**，
+图表 9 张误放 1。**框内白底占比 ≤ 0.60** 是唯一从真图统计出来、能压误放又不伤合成的判据（合成反例 3.7% → 3.0%）。
+漏检与误框同源：都卡在「框内成片色块 2–3 块 < 阈值 4」——再往深处量（内切半径、块方正度）也分不开，这两条本就是合成渲染器的风格特征。
+
+真正的病根在模型侧：原权重对合成页 p_map≈1.00，对自家真图页多数 <0.1（`dem_hillshade` 0.002）。
+`gate_cls_real.py` 把真图 13 页（8 正 5 负）加进训练集重训后：合成 test 1.000、**真图留出 7 正 4 负全对**、
+合成图表 300 零误放，全量 23 张真图 14 正 ≥0.98 / 9 负 ≤0.003。`model_gate/best.pt` 已换成新权重（旧权重备份 `best_synth.pt`）。
+模型管「是不是地图页」，框级闸门管「框在哪」，产品口径走 `--gate-impl both`。
 
 注意 `--gate-clip` 默认不要开：图题、图注本来在图廓外，裁了就丢必需要素（sichuan 实测 5 框掉到 1 框）。
 细节与局限见 `docs/W16-框级闸门.md`。

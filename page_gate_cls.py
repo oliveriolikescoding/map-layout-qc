@@ -48,6 +48,14 @@ def p_map(path, model=None, dev=_dev):
 
 
 @torch.no_grad()
+def p_map_img(img, model=None, dev=_dev):
+    """直接给 PIL 图打分（框级闸门要拿裁出来的框去问模型，不必落临时文件）。"""
+    net = model or load()
+    x = TF(img.convert("RGB")).unsqueeze(0).to(dev)
+    return float(net(x).softmax(1)[0, 1])
+
+
+@torch.no_grad()
 def p_map_tiles(path, k=2, model=None, dev=_dev):
     """多幅拼图页：整页可能一半是地图一半是柱状图，按块判再取最大值。"""
     net = model or load()

@@ -335,8 +335,8 @@
   {
    "src": "geo-etl-pipeline/docs/fig_district_density.png",
    "file": "geo-etl-pipeline__docs__fig_district_density.png",
-   "kind": "chart",
-   "note": "区县密度对比",
+   "kind": "map",
+   "note": "成都区县设施密度分级图（文件名像图表，其实是地图）",
    "has_map": false,
    "frame": null,
    "via": null,
@@ -349,6 +349,25 @@
    "size": [
     2400,
     2318
+   ]
+  },
+  {
+   "src": "life-circle-accessibility/docs/灰度检查.png",
+   "file": "life-circle-accessibility__docs__灰度检查.png",
+   "kind": "map",
+   "note": "灰度检查页：整页就是灰度图面，无图廓",
+   "has_map": false,
+   "frame": null,
+   "via": null,
+   "reason": "没有闭合的图廓矩形",
+   "panels_n": null,
+   "colors": null,
+   "edge_strength": null,
+   "axis_density": null,
+   "area_ratio": null,
+   "size": [
+    1382,
+    945
    ]
   },
   {
@@ -506,25 +525,6 @@
    "size": [
     4320,
     3300
-   ]
-  },
-  {
-   "src": "life-circle-accessibility/docs/灰度检查.png",
-   "file": "life-circle-accessibility__docs__灰度检查.png",
-   "kind": "chart",
-   "note": "灰度检查页",
-   "has_map": false,
-   "frame": null,
-   "via": null,
-   "reason": "没有闭合的图廓矩形",
-   "panels_n": null,
-   "colors": null,
-   "edge_strength": null,
-   "axis_density": null,
-   "area_ratio": null,
-   "size": [
-    1382,
-    945
    ]
   }
  ]
