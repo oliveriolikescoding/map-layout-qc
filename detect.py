@@ -362,7 +362,8 @@ def apply_page_gate(args, dets, width, height):
         import page_gate_frame
         fr = page_gate_frame.analyze(args.image, panels=bool(getattr(args, "gate_panels", False)))
         out.update({k: fr[k] for k in ("has_map", "frame", "reason", "via", "area_ratio",
-                                       "axis_density", "colors", "edge_strength") if k in fr})
+                                       "axis_density", "colors", "edge_strength", "panels",
+                                       "panels_n") if k in fr})
         if "p_map" not in out:
             out["p_map"] = None            # 框级版不给概率，只给判据
         if not fr["has_map"]:

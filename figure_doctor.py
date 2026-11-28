@@ -74,7 +74,7 @@ def cite(classes, enabled=True):
 
 
 def run_detect(image, weights="model_mix/best.pt", tiles=2, infer_size=400,
-               gate=True, thr=0.3, python=None, gate_impl="cls"):
+               gate=True, thr=0.3, python=None, gate_impl="cls", panels=False):
     """调 detect.py 跑一遍完整链路，返回它落盘的 JSON。"""
     py = python or sys.executable
     out = os.path.join(tempfile.gettempdir(), f"doctor_{int(time.time() * 1000)}.json")
@@ -84,6 +84,8 @@ def run_detect(image, weights="model_mix/best.pt", tiles=2, infer_size=400,
     if gate:
         cmd.append("--page-gate")
         cmd += ["--gate-impl", gate_impl, "--gate-thr", str(thr)]
+        if panels:
+            cmd.append("--gate-panels")
     r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, encoding="utf-8")
     if r.returncode != 0:
         raise RuntimeError(f"detect.py 失败：{r.stderr.strip()[-400:]}")
@@ -134,7 +136,9 @@ def report_md(res, v, image, cites=None):
                 f"（{gate.get('impl') or 'cls'} 实现，判据 {gate.get('reason')}）")
              + (f"；图廓 {gate.get('frame')}" if gate.get("frame") else "")
              if gate else "（本次未启用）",
-             f"- 结论：**{'通过' if v['pass'] else '不通过'}** —— {v['reason']}", ""]
+             f"- 结论：**{'通过' if v['pass'] else '不通过'}** —— {v['reason']}"
+             + (f"（面板归属疑点 {len(res['panel_assign']['warn'])} 条，见下节）"
+                if res.get("panel_assign", {}).get("warn") else ""), ""]
 
     lines += ["## 六类要素", "", "| 要素 | 状态 | 置信度 | 框（x, y, w, h） |", "|---|---|---|---|"]
     by = {}
@@ -151,6 +155,22 @@ def report_md(res, v, image, cites=None):
         extra = f"（共 {len(got)} 个框，列最高分）" if len(got) > 1 else ""
         src = "OCR" if d.get("source") == "ocr" else "检测器"
         lines.append(f"| {LABEL[cls]}（{need}） | 有 | {d['score']:.3f}（{src}）{extra} | {bx} |")
+
+    if assign := res.get("panel_assign"):
+        lines += ["", "## 面板归属", "",
+                  "| 面板 | 框 | 面积占比 | 判为地图 | 检到的类 |", "|---|---|---|---|---|"]
+        for i, p in enumerate(assign["panels"], 1):
+            bx = ", ".join(str(v) for v in p["frame"])
+            found = "、".join(LABEL.get(c, c) for c in p["found"]) or "—"
+            lines.append(f"| 第 {i} 栏 | {bx} | {p.get('area_ratio', '—')} | "
+                         f"{'是' if p.get('is_map') else '否'} | {found} |")
+        if assign.get("page_level_found"):
+            lines.append("| 页级（图廓外） | — | — | — | "
+                         + "、".join(LABEL.get(c, c) for c in assign["page_level_found"]) + " |")
+        if assign.get("warn"):
+            lines += ["", "归属疑点："]
+            for w in assign["warn"]:
+                lines.append(f"- {w}")
 
     if v["missing"]:
         lines += ["", "## 需要处理", ""]
@@ -186,12 +206,14 @@ def main():
     ap.add_argument("--no-cite", dest="cite", action="store_false")
     ap.add_argument("--gate-impl", dest="gate_impl", default="cls", choices=["cls", "frame", "both"],
                     help="闸门实现：cls 分类器（默认）/ frame 框级几何 / both 两版都过")
+    ap.add_argument("--panels", action="store_true",
+                    help="拼图页按面板归类（配合 --gate-impl frame/both），报告里多一节归属")
     args = ap.parse_args()
     if not os.path.isabs(args.image):
         args.image = os.path.join(HERE, args.image)
 
     res = run_detect(args.image, args.weights, args.tiles, args.infer_size, args.gate, args.thr,
-                     gate_impl=args.gate_impl)
+                     gate_impl=args.gate_impl, panels=args.panels)
     v = verdict(res)
     res["verdict"] = v
     need = list(v["missing"]) + list(v["optional_missing"])
@@ -199,6 +221,10 @@ def main():
         if not gate.get("has_map"):
             need.append("gate")
     res["citations"] = cite(need, enabled=args.cite)
+    if args.panels and res.get("page_gate", {}).get("panels"):
+        import page_gate_frame
+        gate = res["page_gate"]
+        res["panel_assign"] = page_gate_frame.assign(res.get("detections", []), gate["panels"])
     md = report_md(res, v, args.image, res["citations"])
 
     out_md = args.md or os.path.join(HERE, "build", "doctor",

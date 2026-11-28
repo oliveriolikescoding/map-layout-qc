@@ -287,7 +287,7 @@ def assign(dets, panels, slack=8):
     于是主图图例的值被右侧栏的小图例顶掉。这里给每个面板独立一套「有/缺」，
     下游可以只看地图面板（`is_map` 为真的那些）。
     """
-    rows = [{"frame": p["frame"], "is_map": p.get("is_map"), "boxes": []} for p in panels]
+    rows = [dict(p, boxes=[]) for p in panels]
     page_level = []
     for d in dets:
         x, y, w, h = d["bbox"]
