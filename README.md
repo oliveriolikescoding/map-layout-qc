@@ -225,6 +225,7 @@ python page_gate_frame.py --image 某图.png --assign build/rp_real_x.json   # �
 python realpages.py collect                                 # 真图集收集 + 分类 + 复核工单 + 缩略图
 python make_annotator.py                                    # 生成 annotate_frame.html（14 张地图页，已标页带结论回来，框自动夹在页内）
 python merge_frame_gt.py --gt build/frame_gt.json           # GT 灌进工单 + 出「绿GT vs 红检出」对照图
+python eval_real_frames.py                                 # 14 张真图按 GT 算召回/错给（应给框 7 张、应无框 7 张）
 python gate_cls_real.py --epochs 4 --out model_gate/real_v2.pt   # 闸门重训（真图进训练集）
 python detect.py --infer --image X.png --page-gate --gate-impl both
 python figure_doctor.py --image X.png --gate-impl frame
