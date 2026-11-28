@@ -28,8 +28,8 @@
    "kind": "map",
    "gt": [
     138,
-    185,
-    1185,
+    184,
+    1184,
     1766
    ],
    "done": true
@@ -114,8 +114,13 @@
   {
    "file": "life-circle-accessibility__docs__灰度检查.png",
    "kind": "map",
-   "gt": null,
-   "done": false
+   "gt": [
+    -13,
+    -21,
+    1264,
+    963
+   ],
+   "done": true
   },
   {
    "file": "metro-coverage-analysis__coverage_map.png",
@@ -131,8 +136,13 @@
   {
    "file": "metro-coverage-analysis__docs__对照-改版前.png",
    "kind": "map",
-   "gt": null,
-   "done": false
+   "gt": [
+    144,
+    227,
+    2654,
+    2407
+   ],
+   "done": true
   },
   {
    "file": "spatial-price-model__docs__fig_residual_map.png",
