@@ -65,41 +65,62 @@ def main():
     ap.add_argument("--gt", default="build/frame_gt.json")
     args = ap.parse_args()
     gt_doc = json.load(open(os.path.join(HERE, args.gt), encoding="utf-8"))
-    gts = {p["file"]: p["gt"] for p in gt_doc["pages"]}
 
-    doc = json.load(open(MANUAL, encoding="utf-8"))
+    doc = json.load(open(MANUAL, encoding="utf-8")) if os.path.exists(MANUAL) else {"pages": []}
+    by_file = {p["file"]: p for p in doc["pages"]}
     os.makedirs(VIS, exist_ok=True)
     rows = []
-    for p in doc["pages"]:
-        if p["status"] in ("无图廓", "已核-误框"):
+    skipped = []
+    for g in gt_doc["pages"]:
+        if not g.get("done", g.get("gt") is not None):
+            skipped.append(g["file"])
             continue
-        gt = gts.get(p["file"])
-        det = p["proposed_frame"]
+        f, gt = g["file"], g.get("gt")
+        p = by_file.get(f) or {"file": f}
+        det = p.get("proposed_frame")
         if gt is None:
             p.update(status="已核-无图廓", gt=None)
+            by_file[f] = p
             continue
         p.update(status="已核-独立标注", gt=gt)
-        v = iou(gt, det)
-        rows.append({"file": p["file"], "gt": gt, "det": det, "iou": round(v, 3)})
-        draw_cmp(os.path.join(IMAGES, p["file"]), gt, det,
-                 os.path.join(VIS, os.path.splitext(p["file"])[0] + "_cmp.png"))
-        crop = Image.open(os.path.join(IMAGES, p["file"])).crop(
+        by_file[f] = p
+        if not det:
+            print(f"  (闸门没框) 只有人工 GT：{f}")
+            rows.append({"file": f, "gt": gt, "det": None, "iou": None})
+            draw_cmp(os.path.join(IMAGES, f), gt, None,
+                     os.path.join(VIS, os.path.splitext(f)[0] + "_cmp.png"))
+        else:
+            v = iou(gt, det)
+            rows.append({"file": f, "gt": gt, "det": det, "iou": round(v, 3),
+                         "side_dev": side_dev(gt, det)})
+            draw_cmp(os.path.join(IMAGES, f), gt, det,
+                     os.path.join(VIS, os.path.splitext(f)[0] + "_cmp.png"))
+        crop = Image.open(os.path.join(IMAGES, f)).crop(
             (gt[0], gt[1], gt[0] + gt[2], gt[1] + gt[3]))
-        crop.save(os.path.join(VIS, os.path.splitext(p["file"])[0] + "_gtcrop.png"))
+        crop.save(os.path.join(VIS, os.path.splitext(f)[0] + "_gtcrop.png"))
 
+    doc["pages"] = list(by_file.values())
+    doc["n"] = len(doc["pages"])
     with open(MANUAL, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, ensure_ascii=False, indent=1)
 
-    if rows:
-        mean = sum(r["iou"] for r in rows) / len(rows)
-        print(f"{len(rows)} 张有独立 GT，平均 IoU {mean:.3f}")
+    hits = [r["iou"] for r in rows if r["iou"] is not None]
+    if hits:
+        print(f"{len(hits)} 张有独立 GT 且闸门也框了，平均 IoU {sum(hits) / len(hits):.3f}")
         for r in rows:
-            print(f"  IoU {r['iou']:.3f}  {r['file'][:50]}  dev={[ (a-b) for a, b in zip(r['gt'], r['det'])]}")
-        json.dump({"n": len(rows), "mean_iou": round(mean, 3), "rows": rows},
-                  open(os.path.join(HERE, "build", "frame_real_iou.json"), "w",
-                       encoding="utf-8"), ensure_ascii=False, indent=1)
+            if r["iou"] is None:
+                print(f"  IoU -      {r['file'][:50]}  （闸门未框）")
+            else:
+                print(f"  IoU {r['iou']:.3f}  {r['file'][:50]}  边差(左/上/右/下)={r['side_dev']}")
     else:
         print("没有拿到任何 GT（全部为空框？）")
+    if skipped:
+        print(f"跳过 {len(skipped)} 页（页内 done=false，还没标）")
+    json.dump({"n": len(rows), "n_iou": len(hits),
+               "mean_iou": round(sum(hits) / len(hits), 3) if hits else None,
+               "rows": rows},
+              open(os.path.join(HERE, "build", "frame_real_iou.json"), "w",
+                   encoding="utf-8"), ensure_ascii=False, indent=1)
     print("→ build/frame_review_gt/*.png")
 
 

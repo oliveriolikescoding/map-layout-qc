@@ -59,6 +59,7 @@ TEMPLATE = """<!doctype html>
   <span>x <input type="number" id="ix" step="1"> y <input type="number" id="iy" step="1">
         w <input type="number" id="iw" step="1"> h <input type="number" id="ih" step="1"></span>
   <button id="save">导出 frame_gt.json</button>
+  <span class="hint" id="kind"></span>
   <span class="hint" id="stat"></span>
 </div>
 <div class="wrap">
@@ -77,8 +78,9 @@ TEMPLATE = """<!doctype html>
 const PAGES = __PAGES__;
 const IMG_BASE = "data_realpages/images/";
 let cur = 0;
-const state = {};
-for (const p of PAGES) state[p.file] = null;      // 从空开始：没标 = 没标，不继承闸门框
+// 已经标过的页（含「标成无图廓」）带着上次的结论回来，不用重标；done 区分「标了空框」和「没标」
+const state = {}, done = {};
+for (const p of PAGES) { state[p.file] = p.gt || null; done[p.file] = !!p.done; }
 
 const $ = id => document.getElementById(id);
 const img = $("img"), box = $("box"), ref = $("ref"), probe = $("probe"), viewer = $("viewer"), sheet = $("sheet");
@@ -99,15 +101,18 @@ function draw() {
   else { box.style.display = "block"; place(box, f); }
   for (const k of ["ix", "iy", "iw", "ih"]) $(k).disabled = !f;
   if (f) { $("ix").value = f[0]; $("iy").value = f[1]; $("iw").value = f[2]; $("ih").value = f[3]; }
-  $("stat").textContent = `${cur + 1}/${PAGES.length}　已标 ${Object.values(state).filter(Boolean).length} 张`;
+  const n = PAGES.filter(q => done[q.file]).length;
+  $("stat").textContent = `${cur + 1}/${PAGES.length}　已完成 ${n} 张`;
+  $("kind").textContent = PAGES[cur].kind || "";
   renderList();
 }
 
 function renderList() {
   $("list").innerHTML = PAGES.map((p, i) => {
-    const done = !!state[p.file];
-    return `<div class="item ${i === cur ? "on" : ""} ${done ? "done" : ""}" data-i="${i}">
-      ${p.file}<span class="tag">${done ? "已标" : "未标"}</span></div>`;
+    const d = done[p.file], has = !!state[p.file];
+    const tag = !d ? "未标" : (has ? "已标" : "无图廓");
+    return `<div class="item ${i === cur ? "on" : ""} ${d ? "done" : ""}" data-i="${i}">
+      ${p.file}<span class="tag">${tag}</span></div>`;
   }).join("");
   [...$("list").children].forEach(el => el.onclick = () => { cur = +el.dataset.i; load(); });
 }
@@ -146,7 +151,7 @@ window.addEventListener("mousemove", e => {
   if (!drag) return;
   const x1 = Math.min(drag.x0, (e.clientX - r.left) * s), y1 = Math.min(drag.y0, (e.clientY - r.top) * s);
   const x2 = Math.max(drag.x0, (e.clientX - r.left) * s), y2 = Math.max(drag.y0, (e.clientY - r.top) * s);
-  state[PAGES[cur].file] = [Math.round(x1), Math.round(y1), Math.round(x2 - x1), Math.round(y2 - y1)];
+  state[PAGES[cur].file] = [Math.round(x1), Math.round(y1), Math.round(x2 - x1), Math.round(y2 - y1)]; done[PAGES[cur].file] = true;
   draw();
 });
 window.addEventListener("mouseup", () => { drag = null; });
@@ -154,16 +159,16 @@ window.addEventListener("mouseup", () => { drag = null; });
 for (const k of ["ix", "iy", "iw", "ih"]) {
   $(k).oninput = () => {
     const f = [+$("ix").value, +$("iy").value, +$("iw").value, +$("ih").value];
-    if (f.every(v => Number.isFinite(v))) { state[PAGES[cur].file] = f; draw(); }
+    if (f.every(v => Number.isFinite(v))) { state[PAGES[cur].file] = f; done[PAGES[cur].file] = true; draw(); }
   };
 }
 
-$("use").onclick = () => { const p = PAGES[cur]; if (p.proposed) { state[p.file] = p.proposed.slice(); draw(); } };
-$("clear").onclick = () => { state[PAGES[cur].file] = null; draw(); };
+$("use").onclick = () => { const p = PAGES[cur]; if (p.proposed) { state[p.file] = p.proposed.slice(); done[p.file] = true; draw(); } };
+$("clear").onclick = () => { state[PAGES[cur].file] = null; done[PAGES[cur].file] = false; draw(); };
 $("prev").onclick = () => { cur = Math.max(0, cur - 1); load(); };
 $("next").onclick = () => { cur = Math.min(PAGES.length - 1, cur + 1); load(); };
 $("save").onclick = () => {
-  const out = { note: "gt 为空 = 该页无图廓", pages: PAGES.map(p => ({ file: p.file, gt: state[p.file] })) };
+  const out = { note: "gt 为空 = 该页无图廓；done=false 表示这页还没标", pages: PAGES.map(p => ({ file: p.file, kind: p.kind, gt: state[p.file], done: done[p.file] })) };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
   a.download = "frame_gt.json"; a.click();
@@ -180,17 +185,42 @@ load();
 
 
 def main():
-    doc = json.load(open(MANUAL, encoding="utf-8"))
+    """页源 = build/realpages.json 里 kind==map 的页（14 张）。
+
+    闸门框、上一轮已给的人工 GT 都从 build/ 里读回来：已标过的页带着结论回来，
+    改一改就重导，不用从头再点一遍。
+    """
+    rows = json.load(open(os.path.join(HERE, "build", "realpages.json"),
+                          encoding="utf-8"))["rows"]
+    manual = {}
+    if os.path.exists(MANUAL):
+        manual = {p["file"]: p for p in json.load(open(MANUAL, encoding="utf-8"))["pages"]}
+    gts = {}
+    gt_path = os.path.join(HERE, "build", "frame_gt.json")
+    if os.path.exists(gt_path):
+        for p in json.load(open(gt_path, encoding="utf-8"))["pages"]:
+            gts[p["file"]] = p
+
     pages = []
-    for p in doc["pages"]:
-        if p["status"] in ("无图廓", "已核-误框"):
-            continue
-        im = Image.open(os.path.join(IMAGES, p["file"]))
-        pages.append({"file": p["file"], "w": im.size[0], "h": im.size[1],
-                      "proposed": p["proposed_frame"]})
+    for r in rows:
+        if r.get("kind") != "map" or not r.get("file"):
+            continue                                  # 跳过海报/图表/去重丢弃的那条
+        f = r["file"]
+        m = manual.get(f, {})
+        g = gts.get(f, {})
+        im = Image.open(os.path.join(IMAGES, f))
+        # 有 proposed 但上一轮判成「无图廓」的页：参考框不给，避免诱导
+        proposed = None if m.get("status") == "无图廓" else m.get("proposed_frame")
+        done = bool(g.get("done", g.get("gt") is not None))
+        pages.append({"file": f, "kind": r["kind"], "w": im.size[0], "h": im.size[1],
+                      "proposed": proposed,
+                      "gt": g.get("gt"), "done": done, "note": r.get("note")})
+    pages.sort(key=lambda p: (not p["done"], p["file"]))   # 没标的排前面
+
     html = TEMPLATE.replace("__PAGES__", json.dumps(pages, ensure_ascii=False))
     open(OUT, "w", encoding="utf-8").write(html)
-    print(f"{len(pages)} 张待标 → {OUT}")
+    print(f"{len(pages)} 张地图页 → {OUT}（已完成 {sum(p['done'] for p in pages)}，待标 "
+          f"{sum(not p['done'] for p in pages)}）")
 
 
 if __name__ == "__main__":

@@ -39,6 +39,7 @@
   <span>x <input type="number" id="ix" step="1"> y <input type="number" id="iy" step="1">
         w <input type="number" id="iw" step="1"> h <input type="number" id="ih" step="1"></span>
   <button id="save">导出 frame_gt.json</button>
+  <span class="hint" id="kind"></span>
   <span class="hint" id="stat"></span>
 </div>
 <div class="wrap">
@@ -54,11 +55,12 @@
   </div>
 </div>
 <script>
-const PAGES = [{"file": "dem-30m-pack__sample__cover.png", "w": 864, "h": 842, "proposed": [68, 67, 543, 545]}, {"file": "life-circle-accessibility__life_circle_layout.png", "w": 3507, "h": 2480, "proposed": [140, 188, 1405, 1558]}, {"file": "ndvi-chengdu__ndvi_layout.png", "w": 3507, "h": 2480, "proposed": [138, 185, 1185, 1766]}, {"file": "ndvi-chengdu__ndvi_map_gray.png", "w": 3507, "h": 2481, "proposed": [130, 371, 1087, 1628]}];
+const PAGES = [{"file": "dem-30m-pack__sample__cover.png", "kind": "map", "w": 864, "h": 842, "proposed": [68, 67, 543, 545], "gt": [72, 68, 539, 538], "done": true, "note": "DEM 数据包封面图"}, {"file": "life-circle-accessibility__life_circle_layout.png", "kind": "map", "w": 3507, "h": 2480, "proposed": [140, 188, 1405, 1558], "gt": [140, 188, 1405, 1558], "done": true, "note": "生活圈版式图"}, {"file": "ndvi-chengdu__ndvi_layout.png", "kind": "map", "w": 3507, "h": 2480, "proposed": [138, 185, 1185, 1766], "gt": [138, 185, 1185, 1766], "done": true, "note": "NDVI 版式图"}, {"file": "ndvi-chengdu__ndvi_map_gray.png", "kind": "map", "w": 3507, "h": 2481, "proposed": [130, 371, 1087, 1628], "gt": [137, 379, 1076, 1601], "done": true, "note": "NDVI 灰度版"}, {"file": "coord-transform__cities_map.png", "kind": "map", "w": 3507, "h": 2481, "proposed": null, "gt": null, "done": false, "note": "城市点位置图"}, {"file": "dem-30m-pack__sample__dem_hillshade.png", "kind": "map", "w": 924, "h": 924, "proposed": null, "gt": null, "done": false, "note": "30m DEM 晕渲"}, {"file": "geo-etl-pipeline__docs__fig_district_density.png", "kind": "map", "w": 2400, "h": 2318, "proposed": null, "gt": null, "done": false, "note": "成都区县设施密度分级图（文件名像图表，其实是地图）"}, {"file": "gis-interactive-map__docs__shot_1_overview.png", "kind": "map", "w": 1600, "h": 1000, "proposed": null, "gt": null, "done": false, "note": "交互地图截图-全览"}, {"file": "gis-interactive-map__docs__shot_2_layers.png", "kind": "map", "w": 1600, "h": 1000, "proposed": null, "gt": null, "done": false, "note": "交互地图截图-图层"}, {"file": "gis-interactive-map__docs__shot_3_popup.png", "kind": "map", "w": 1600, "h": 1000, "proposed": null, "gt": null, "done": false, "note": "交互地图截图-弹窗"}, {"file": "life-circle-accessibility__docs__灰度检查.png", "kind": "map", "w": 1382, "h": 945, "proposed": null, "gt": null, "done": false, "note": "灰度检查页：整页就是灰度图面，无图廓"}, {"file": "metro-coverage-analysis__coverage_map.png", "kind": "map", "w": 4320, "h": 2700, "proposed": null, "gt": null, "done": false, "note": "地铁覆盖图，成品"}, {"file": "metro-coverage-analysis__docs__对照-改版前.png", "kind": "map", "w": 5091, "h": 2901, "proposed": [764, 542, 1720, 2040], "gt": null, "done": false, "note": "同图改版前，做对照"}, {"file": "spatial-price-model__docs__fig_residual_map.png", "kind": "map", "w": 3180, "h": 2580, "proposed": null, "gt": null, "done": false, "note": "房价残差分布图"}];
 const IMG_BASE = "data_realpages/images/";
 let cur = 0;
-const state = {};
-for (const p of PAGES) state[p.file] = null;      // 从空开始：没标 = 没标，不继承闸门框
+// 已经标过的页（含「标成无图廓」）带着上次的结论回来，不用重标；done 区分「标了空框」和「没标」
+const state = {}, done = {};
+for (const p of PAGES) { state[p.file] = p.gt || null; done[p.file] = !!p.done; }
 
 const $ = id => document.getElementById(id);
 const img = $("img"), box = $("box"), ref = $("ref"), probe = $("probe"), viewer = $("viewer"), sheet = $("sheet");
@@ -79,15 +81,18 @@ function draw() {
   else { box.style.display = "block"; place(box, f); }
   for (const k of ["ix", "iy", "iw", "ih"]) $(k).disabled = !f;
   if (f) { $("ix").value = f[0]; $("iy").value = f[1]; $("iw").value = f[2]; $("ih").value = f[3]; }
-  $("stat").textContent = `${cur + 1}/${PAGES.length}　已标 ${Object.values(state).filter(Boolean).length} 张`;
+  const n = PAGES.filter(q => done[q.file]).length;
+  $("stat").textContent = `${cur + 1}/${PAGES.length}　已完成 ${n} 张`;
+  $("kind").textContent = PAGES[cur].kind || "";
   renderList();
 }
 
 function renderList() {
   $("list").innerHTML = PAGES.map((p, i) => {
-    const done = !!state[p.file];
-    return `<div class="item ${i === cur ? "on" : ""} ${done ? "done" : ""}" data-i="${i}">
-      ${p.file}<span class="tag">${done ? "已标" : "未标"}</span></div>`;
+    const d = done[p.file], has = !!state[p.file];
+    const tag = !d ? "未标" : (has ? "已标" : "无图廓");
+    return `<div class="item ${i === cur ? "on" : ""} ${d ? "done" : ""}" data-i="${i}">
+      ${p.file}<span class="tag">${tag}</span></div>`;
   }).join("");
   [...$("list").children].forEach(el => el.onclick = () => { cur = +el.dataset.i; load(); });
 }
@@ -126,7 +131,7 @@ window.addEventListener("mousemove", e => {
   if (!drag) return;
   const x1 = Math.min(drag.x0, (e.clientX - r.left) * s), y1 = Math.min(drag.y0, (e.clientY - r.top) * s);
   const x2 = Math.max(drag.x0, (e.clientX - r.left) * s), y2 = Math.max(drag.y0, (e.clientY - r.top) * s);
-  state[PAGES[cur].file] = [Math.round(x1), Math.round(y1), Math.round(x2 - x1), Math.round(y2 - y1)];
+  state[PAGES[cur].file] = [Math.round(x1), Math.round(y1), Math.round(x2 - x1), Math.round(y2 - y1)]; done[PAGES[cur].file] = true;
   draw();
 });
 window.addEventListener("mouseup", () => { drag = null; });
@@ -134,16 +139,16 @@ window.addEventListener("mouseup", () => { drag = null; });
 for (const k of ["ix", "iy", "iw", "ih"]) {
   $(k).oninput = () => {
     const f = [+$("ix").value, +$("iy").value, +$("iw").value, +$("ih").value];
-    if (f.every(v => Number.isFinite(v))) { state[PAGES[cur].file] = f; draw(); }
+    if (f.every(v => Number.isFinite(v))) { state[PAGES[cur].file] = f; done[PAGES[cur].file] = true; draw(); }
   };
 }
 
-$("use").onclick = () => { const p = PAGES[cur]; if (p.proposed) { state[p.file] = p.proposed.slice(); draw(); } };
-$("clear").onclick = () => { state[PAGES[cur].file] = null; draw(); };
+$("use").onclick = () => { const p = PAGES[cur]; if (p.proposed) { state[p.file] = p.proposed.slice(); done[p.file] = true; draw(); } };
+$("clear").onclick = () => { state[PAGES[cur].file] = null; done[PAGES[cur].file] = false; draw(); };
 $("prev").onclick = () => { cur = Math.max(0, cur - 1); load(); };
 $("next").onclick = () => { cur = Math.min(PAGES.length - 1, cur + 1); load(); };
 $("save").onclick = () => {
-  const out = { note: "gt 为空 = 该页无图廓", pages: PAGES.map(p => ({ file: p.file, gt: state[p.file] })) };
+  const out = { note: "gt 为空 = 该页无图廓；done=false 表示这页还没标", pages: PAGES.map(p => ({ file: p.file, kind: p.kind, gt: state[p.file], done: done[p.file] })) };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
   a.download = "frame_gt.json"; a.click();
