@@ -206,6 +206,20 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 
 闸门权重 `model_gate/best.pt`（44 MB）不入仓，换机器用 `python gate_cls.py --epochs 8` 重训（GPU 约 5 分钟，`data_chart/`、`data_comp/` 由 `make_chart_pages.py`、`make_comp.py` 生成）。过程与判据见 `docs/W14-域适配记录.md` 三之四。
 
+## 六之五、体检 CLI（`figure_doctor.py`）
+
+把上面这条链路包成一条命令：一张图进，一份 Markdown 报告出，报告里写尺寸、闸门结论、六类逐项状态与框坐标，没有形容词。
+
+```bash
+python figure_doctor.py --image 某图.png                 # 报告打到终端，同时落 build/doctor/<图名>.md
+python figure_doctor.py --image 某图.png --no-gate         # 已知是地图页，跳过闸门
+python figure_doctor.py --image 某图.png --md out.md --json-only
+```
+
+判定口径写死在文件头两行常量里：图例 / 图题 / 比例尺 / 指北针缺一即**不通过**（退出码 1）；图注与色标缺失只列「建议补」。闸门判非地图页时直接不通过，不再检查要素。
+
+样例输出见 `docs/体检报告样例.md`（一份地图页通过、一份图表页被闸门拦下）。四条单测在 `tests/test_figure_doctor.py`，`python -m pytest tests -q` 约 15 秒。
+
 ## 七、已知局限
 
 1. 跨版式只验了一种变体（`inside_r`）：模型全检对，但样本仅 25 张、且仍属同一渲染器；换渲染器、换制图软件、图例竖排等未验证。
