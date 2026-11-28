@@ -71,12 +71,22 @@ def union_px(fig, artists, H):
     return [round(x0, 1), round(y0, 1), round(max(xs1) - x0, 1), round(max(ys1) - y0, 1)]
 
 
-def add_scalebar(ax, lon0, lat0, km_total=200, segs=4, height_deg=0.22):
-    """黑白分段比例尺，按中心纬度换算经度跨度。"""
+def add_scalebar(ax, lon0, lat0, km_total=200, segs=4, height_deg=0.22, back=True):
+    """黑白分段比例尺，按中心纬度换算经度跨度。
+
+    `back=True` 在尺底下垫一块白底：制图工具的空间要素底衬（scalebar background）。
+    否则黑白分段落在深色面（深棕 / 深蓝）上，黑段消失、只剩白段，检测器整条拒绝。"""
     km_per_deg = 96.0
     span = km_total / km_per_deg
     step = span / segs
     arts = []
+    if back:
+        pad = 0.09
+        bg = Rectangle((lon0 - pad, lat0 - pad * 0.6), span + pad * 2,
+                       height_deg + pad * 2.1, facecolor="white", edgecolor="none",
+                       zorder=7.5)
+        ax.add_patch(bg)
+        arts.append(bg)
     for i in range(segs):
         r = Rectangle((lon0 + i * step, lat0), step, height_deg,
                       facecolor="black" if i % 2 == 0 else "white",
@@ -184,8 +194,8 @@ def render(seed, out_dir):
                      label=f"{int(qs[i])}–{int(qs[i + 1])}") for i in range(n_class)]
     inside = rng.random() < 0.5
     if inside:
-        leg = ax.legend(handles=handles, title="常住人口（万人）", loc="lower left",
-                        bbox_to_anchor=(0.015, 0.02), fontsize=6.2, title_fontsize=6.6,
+        leg = ax.legend(handles=handles, title="常住人口（万人）", loc="lower right",
+                        bbox_to_anchor=(0.985, 0.02), fontsize=6.2, title_fontsize=6.6,
                         frameon=True, edgecolor="0.4", borderpad=0.5, labelspacing=0.6)
     else:
         leg = fig.legend(handles=handles, title="常住人口（万人）", loc="upper left",
@@ -194,11 +204,25 @@ def render(seed, out_dir):
     for t in leg.get_texts():
         t.set_color("0.15")
 
-    # 比例尺要避开图内左下图例：图例在图内时，比例尺挪到图内右下。
+    # 比例尺位置：不能压在图内左下图例上，也不能落在深色面里（黑白分段在深蓝/深棕底上等于消失）。
+    # 做法：先画一版，用画布像素量两个候选角落的底子亮度，挑更浅的那个。
     km_total = rng.choice([100, 200])
     span = km_total / 96.0
-    sb_lon = 97.35 + 0.5 if not inside else 108.55 - span - 0.6
-    sb = add_scalebar(ax, lon0=sb_lon, lat0=26.05 + 0.3, km_total=km_total, segs=4)
+    h_deg = 0.22
+    lat_sb = 26.05 + 0.3
+    # 图例已挪到图内右下，比例尺固定走左下：窄尺（100 km）在右下位置实测必漏。
+    cand = [97.35 + 0.5]
+    fig.canvas.draw()
+    rgba = np.asarray(fig.canvas.buffer_rgba())
+    light = []
+    for lon in cand:
+        x0, y0 = ax.transData.transform((lon, lat_sb))
+        x1, y1 = ax.transData.transform((lon + span, lat_sb + h_deg * 2.2))
+        px0, px1 = sorted((int(x0), int(x1))); py0, py1 = sorted((int(y0), int(y1)))
+        sub = rgba[max(0, py0):py1, max(0, px0):px1, :3].mean() if px1 > px0 and py1 > py0 else 0
+        light.append(float(sub))
+    sb_lon = cand[int(np.argmax(light))]
+    sb = add_scalebar(ax, lon0=sb_lon, lat0=lat_sb, km_total=km_total, segs=4)
     na = add_north(ax, lon=108.05, lat=33.05, size_deg=rng.uniform(0.35, 0.55))
 
     cap = fig.text(0.39, 0.075, rng.choice(CAPTIONS).format(n=rng.randint(1, 9)),
@@ -257,4 +281,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
