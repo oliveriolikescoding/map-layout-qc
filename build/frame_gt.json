@@ -71,12 +71,19 @@
    "file": "geo-etl-pipeline__docs__fig_district_density.png",
    "kind": "map",
    "gt": [
+    36,
+    51,
+    2269,
+    1883
+   ],
+   "done": true,
+   "gt_raw_old": [
     0,
     1,
     2407,
     1995
    ],
-   "done": true
+   "note": "按用户拍板改口径：只到图面（去掉左36/上51/右131留白与下方图注435px），原值存 gt_raw_old"
   },
   {
    "file": "gis-interactive-map__docs__shot_1_overview.png",

@@ -20,13 +20,20 @@
    ],
    "status": "已核-独立标注",
    "note": "满版地图、页面本无图廓，闸门框住了中间那块标注文字；gt 记 None，不进 IoU",
-   "gt_raw": null
+   "gt_raw": null,
+   "gate_via": "panels",
+   "gate_p_map": null
   },
   {
    "file": "dem-30m-pack__sample__dem_hillshade.png",
    "src": "dem-30m-pack/sample/dem_hillshade.png",
    "kind": "map",
-   "proposed_frame": null,
+   "proposed_frame": [
+    0,
+    0,
+    923,
+    923
+   ],
    "gt": [
     0,
     0,
@@ -35,7 +42,9 @@
    ],
    "status": "已核-独立标注",
    "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中",
-   "gt_raw": null
+   "gt_raw": null,
+   "gate_via": "component",
+   "gate_p_map": 1.0
   },
   {
    "file": "dem-30m-pack__sample__cover.png",
@@ -55,7 +64,9 @@
    ],
    "status": "已核-独立标注",
    "note": "四边压线（2026-11-28 人工看图确认）",
-   "gt_raw": null
+   "gt_raw": null,
+   "gate_via": "component",
+   "gate_p_map": 1.0
   },
   {
    "file": "life-circle-accessibility__life_circle_layout.png",
@@ -75,7 +86,9 @@
    ],
    "status": "已核-独立标注",
    "note": "人工看图确认，某一边目测差 1 px（±1 在容差内，见 check_frames.py 的边偏移测量）",
-   "gt_raw": null
+   "gt_raw": null,
+   "gate_via": "lines",
+   "gate_p_map": 1.0
   },
   {
    "file": "ndvi-chengdu__ndvi_layout.png",
@@ -95,7 +108,9 @@
    ],
    "status": "已核-独立标注",
    "note": "四边压线（2026-11-28 人工看图确认）",
-   "gt_raw": null
+   "gt_raw": null,
+   "gate_via": "component",
+   "gate_p_map": 1.0
   },
   {
    "file": "ndvi-chengdu__ndvi_map_gray.png",
@@ -104,8 +119,8 @@
    "proposed_frame": [
     130,
     371,
-    1087,
-    1628
+    1090,
+    1631
    ],
    "gt": [
     137,
@@ -115,25 +130,41 @@
    ],
    "status": "已核-独立标注",
    "note": "四边压线（2026-11-28 人工看图确认）",
-   "gt_raw": null
+   "gt_raw": null,
+   "gate_via": "panels",
+   "gate_p_map": null
   },
   {
    "file": "地形海报工具包__示例输出__输出_山的影子.png",
    "src": "地形海报工具包/示例输出/输出_山的影子.png",
    "kind": "poster",
-   "proposed_frame": null,
+   "proposed_frame": [
+    0,
+    0,
+    1079,
+    1439
+   ],
    "gt": null,
    "status": "无图廓",
-   "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中"
+   "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中",
+   "gate_via": "component",
+   "gate_p_map": 1.0
   },
   {
    "file": "地形海报工具包__示例输出__输出_山河岩彩.png",
    "src": "地形海报工具包/示例输出/输出_山河岩彩.png",
    "kind": "poster",
-   "proposed_frame": null,
+   "proposed_frame": [
+    0,
+    0,
+    1079,
+    1439
+   ],
    "gt": null,
    "status": "无图廓",
-   "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中"
+   "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中",
+   "gate_via": "component",
+   "gate_p_map": 1.0
   },
   {
    "file": "coord-transform__cities_map.png",
@@ -144,23 +175,34 @@
     1743,
     1689
    ],
-   "gt_raw": null
+   "gt_raw": null,
+   "proposed_frame": [
+    882,
+    210,
+    1741,
+    1686
+   ],
+   "gate_via": "lines",
+   "gate_p_map": 1.0
   },
   {
    "file": "geo-etl-pipeline__docs__fig_district_density.png",
    "status": "已核-独立标注",
    "gt": [
-    0,
-    1,
-    2400,
-    1995
+    36,
+    51,
+    2269,
+    1883
    ],
-   "gt_raw": [
-    0,
-    1,
-    2407,
-    1995
-   ]
+   "gt_raw": null,
+   "proposed_frame": [
+    129,
+    127,
+    2141,
+    1755
+   ],
+   "gate_via": "component",
+   "gate_p_map": 1.0
   },
   {
    "file": "gis-interactive-map__docs__shot_1_overview.png",
@@ -171,7 +213,15 @@
     1599,
     998
    ],
-   "gt_raw": null
+   "gt_raw": null,
+   "proposed_frame": [
+    0,
+    0,
+    1599,
+    999
+   ],
+   "gate_via": "component",
+   "gate_p_map": 1.0
   },
   {
    "file": "gis-interactive-map__docs__shot_2_layers.png",
@@ -187,7 +237,15 @@
     0,
     1601,
     997
-   ]
+   ],
+   "proposed_frame": [
+    0,
+    0,
+    1600,
+    761
+   ],
+   "gate_via": "panels",
+   "gate_p_map": null
   },
   {
    "file": "gis-interactive-map__docs__shot_3_popup.png",
@@ -198,7 +256,15 @@
     1590,
     998
    ],
-   "gt_raw": null
+   "gt_raw": null,
+   "proposed_frame": [
+    0,
+    0,
+    1599,
+    999
+   ],
+   "gate_via": "component",
+   "gate_p_map": 1.0
   },
   {
    "file": "metro-coverage-analysis__coverage_map.png",
@@ -209,7 +275,15 @@
     1884,
     1931
    ],
-   "gt_raw": null
+   "gt_raw": null,
+   "proposed_frame": [
+    197,
+    373,
+    1947,
+    1959
+   ],
+   "gate_via": "panels",
+   "gate_p_map": null
   },
   {
    "file": "spatial-price-model__docs__fig_residual_map.png",
@@ -220,7 +294,15 @@
     2375,
     1973
    ],
-   "gt_raw": null
+   "gt_raw": null,
+   "proposed_frame": [
+    238,
+    85,
+    2375,
+    1974
+   ],
+   "gate_via": "lines",
+   "gate_p_map": 1.0
   },
   {
    "file": "life-circle-accessibility__docs__灰度检查.png",
@@ -236,7 +318,15 @@
     -21,
     1264,
     963
-   ]
+   ],
+   "proposed_frame": [
+    0,
+    0,
+    1250,
+    944
+   ],
+   "gate_via": "component",
+   "gate_p_map": 1.0
   }
  ]
 }

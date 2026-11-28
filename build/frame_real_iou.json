@@ -1,296 +1,359 @@
-[
- {
-  "file": "metro-coverage-analysis__docs__对照-改版前.png",
-  "W": 5091,
-  "H": 2901,
-  "gt": [
-   144,
-   227,
-   2654,
-   2407
-  ],
-  "totalfam": false,
-  "frame": [
-   764,
-   542,
-   1720,
-   2040
-  ],
-  "via": "panels"
- },
- {
-  "file": "dem-30m-pack__sample__dem_hillshade.png",
-  "W": 924,
-  "H": 924,
-  "gt": [
-   0,
-   0,
-   923,
-   923
-  ],
-  "totalfam": true,
-  "frame": [
-   0,
-   0,
-   923,
-   923
-  ],
-  "via": "component"
- },
- {
-  "file": "dem-30m-pack__sample__cover.png",
-  "W": 864,
-  "H": 842,
-  "gt": [
-   72,
-   68,
-   539,
-   538
-  ],
-  "totalfam": false,
-  "frame": [
-   68,
-   67,
-   543,
-   545
-  ],
-  "via": "component"
- },
- {
-  "file": "life-circle-accessibility__life_circle_layout.png",
-  "W": 3507,
-  "H": 2480,
-  "gt": [
-   140,
-   188,
-   1405,
-   1558
-  ],
-  "totalfam": false,
-  "frame": [
-   140,
-   188,
-   1405,
-   1558
-  ],
-  "via": "lines"
- },
- {
-  "file": "ndvi-chengdu__ndvi_layout.png",
-  "W": 3507,
-  "H": 2480,
-  "gt": [
-   138,
-   184,
-   1184,
-   1766
-  ],
-  "totalfam": false,
-  "frame": [
-   138,
-   185,
-   1185,
-   1766
-  ],
-  "via": "component"
- },
- {
-  "file": "ndvi-chengdu__ndvi_map_gray.png",
-  "W": 3507,
-  "H": 2481,
-  "gt": [
-   137,
-   379,
-   1076,
-   1601
-  ],
-  "totalfam": false,
-  "frame": [
-   130,
-   371,
-   1090,
-   1631
-  ],
-  "via": "panels"
- },
- {
-  "file": "地形海报工具包__示例输出__输出_山的影子.png",
-  "W": 1080,
-  "H": 1440,
-  "gt": null,
-  "totalfam": false,
-  "frame": [
-   0,
-   0,
-   1079,
-   1439
-  ],
-  "via": "component"
- },
- {
-  "file": "地形海报工具包__示例输出__输出_山河岩彩.png",
-  "W": 1080,
-  "H": 1440,
-  "gt": null,
-  "totalfam": false,
-  "frame": [
-   0,
-   0,
-   1079,
-   1439
-  ],
-  "via": "component"
- },
- {
-  "file": "coord-transform__cities_map.png",
-  "W": 3507,
-  "H": 2481,
-  "gt": [
-   877,
-   210,
-   1743,
-   1689
-  ],
-  "totalfam": false,
-  "frame": [
-   882,
-   210,
-   1741,
-   1686
-  ],
-  "via": "lines"
- },
- {
-  "file": "geo-etl-pipeline__docs__fig_district_density.png",
-  "W": 2400,
-  "H": 2318,
-  "gt": [
-   0,
-   1,
-   2400,
-   1995
-  ],
-  "totalfam": false,
-  "frame": [
-   129,
-   127,
-   2141,
-   1755
-  ],
-  "via": "component"
- },
- {
-  "file": "gis-interactive-map__docs__shot_1_overview.png",
-  "W": 1600,
-  "H": 1000,
-  "gt": [
-   0,
-   0,
-   1599,
-   998
-  ],
-  "totalfam": true,
-  "frame": [
-   0,
-   0,
-   1599,
-   999
-  ],
-  "via": "component"
- },
- {
-  "file": "gis-interactive-map__docs__shot_2_layers.png",
-  "W": 1600,
-  "H": 1000,
-  "gt": [
-   0,
-   0,
-   1600,
-   997
-  ],
-  "totalfam": true,
-  "frame": [
-   0,
-   0,
-   1600,
-   761
-  ],
-  "via": "panels"
- },
- {
-  "file": "gis-interactive-map__docs__shot_3_popup.png",
-  "W": 1600,
-  "H": 1000,
-  "gt": [
-   1,
-   0,
-   1590,
-   998
-  ],
-  "totalfam": false,
-  "frame": [
-   0,
-   0,
-   1599,
-   999
-  ],
-  "via": "component"
- },
- {
-  "file": "metro-coverage-analysis__coverage_map.png",
-  "W": 4320,
-  "H": 2700,
-  "gt": [
-   216,
-   376,
-   1884,
-   1931
-  ],
-  "totalfam": false,
-  "frame": [
-   197,
-   373,
-   1947,
-   1959
-  ],
-  "via": "panels"
- },
- {
-  "file": "spatial-price-model__docs__fig_residual_map.png",
-  "W": 3180,
-  "H": 2580,
-  "gt": [
-   237,
-   86,
-   2375,
-   1973
-  ],
-  "totalfam": false,
-  "frame": [
-   238,
-   85,
-   2375,
-   1974
-  ],
-  "via": "lines"
- },
- {
-  "file": "life-circle-accessibility__docs__灰度检查.png",
-  "W": 1382,
-  "H": 945,
-  "gt": [
-   0,
-   0,
-   1264,
-   945
-  ],
-  "totalfam": false,
-  "frame": [
-   0,
-   0,
-   1250,
-   944
-  ],
-  "via": "component"
- }
-]
+{
+ "n": 14,
+ "n_iou": 14,
+ "mean_iou": 0.933,
+ "clamped": [
+  {
+   "file": "gis-interactive-map__docs__shot_2_layers.png",
+   "raw": [
+    0,
+    0,
+    1601,
+    997
+   ],
+   "clamped": [
+    0,
+    0,
+    1600,
+    997
+   ],
+   "delta": [
+    0,
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "file": "life-circle-accessibility__docs__灰度检查.png",
+   "raw": [
+    -13,
+    -21,
+    1264,
+    963
+   ],
+   "clamped": [
+    0,
+    0,
+    1264,
+    945
+   ],
+   "delta": [
+    13,
+    21,
+    13,
+    3
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "file": "dem-30m-pack__sample__cover.png",
+   "gt": [
+    72,
+    68,
+    539,
+    538
+   ],
+   "det": [
+    68,
+    67,
+    543,
+    545
+   ],
+   "iou": 0.98,
+   "side_dev": [
+    -4,
+    -1,
+    0,
+    6
+   ]
+  },
+  {
+   "file": "life-circle-accessibility__life_circle_layout.png",
+   "gt": [
+    140,
+    188,
+    1405,
+    1558
+   ],
+   "det": [
+    140,
+    188,
+    1405,
+    1558
+   ],
+   "iou": 1.0,
+   "side_dev": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "file": "ndvi-chengdu__ndvi_layout.png",
+   "gt": [
+    138,
+    184,
+    1184,
+    1766
+   ],
+   "det": [
+    138,
+    185,
+    1185,
+    1766
+   ],
+   "iou": 0.998,
+   "side_dev": [
+    0,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "file": "ndvi-chengdu__ndvi_map_gray.png",
+   "gt": [
+    137,
+    379,
+    1076,
+    1601
+   ],
+   "det": [
+    130,
+    371,
+    1090,
+    1631
+   ],
+   "iou": 0.969,
+   "side_dev": [
+    -7,
+    -8,
+    7,
+    22
+   ]
+  },
+  {
+   "file": "coord-transform__cities_map.png",
+   "gt": [
+    877,
+    210,
+    1743,
+    1689
+   ],
+   "det": [
+    882,
+    210,
+    1741,
+    1686
+   ],
+   "iou": 0.994,
+   "side_dev": [
+    5,
+    0,
+    3,
+    -3
+   ]
+  },
+  {
+   "file": "dem-30m-pack__sample__dem_hillshade.png",
+   "gt": [
+    0,
+    0,
+    923,
+    923
+   ],
+   "det": [
+    0,
+    0,
+    923,
+    923
+   ],
+   "iou": 1.0,
+   "side_dev": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "file": "geo-etl-pipeline__docs__fig_district_density.png",
+   "gt": [
+    36,
+    51,
+    2269,
+    1883
+   ],
+   "det": [
+    129,
+    127,
+    2141,
+    1755
+   ],
+   "iou": 0.879,
+   "side_dev": [
+    93,
+    76,
+    -35,
+    -52
+   ]
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_1_overview.png",
+   "gt": [
+    0,
+    0,
+    1599,
+    998
+   ],
+   "det": [
+    0,
+    0,
+    1599,
+    999
+   ],
+   "iou": 0.999,
+   "side_dev": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_2_layers.png",
+   "gt": [
+    0,
+    0,
+    1600,
+    997
+   ],
+   "det": [
+    0,
+    0,
+    1600,
+    761
+   ],
+   "iou": 0.763,
+   "side_dev": [
+    0,
+    0,
+    0,
+    -236
+   ]
+  },
+  {
+   "file": "gis-interactive-map__docs__shot_3_popup.png",
+   "gt": [
+    1,
+    0,
+    1590,
+    998
+   ],
+   "det": [
+    0,
+    0,
+    1599,
+    999
+   ],
+   "iou": 0.993,
+   "side_dev": [
+    -1,
+    0,
+    8,
+    1
+   ]
+  },
+  {
+   "file": "life-circle-accessibility__docs__灰度检查.png",
+   "gt": [
+    0,
+    0,
+    1264,
+    945
+   ],
+   "det": [
+    0,
+    0,
+    1250,
+    944
+   ],
+   "iou": 0.988,
+   "side_dev": [
+    0,
+    0,
+    -14,
+    -1
+   ]
+  },
+  {
+   "file": "metro-coverage-analysis__coverage_map.png",
+   "gt": [
+    216,
+    376,
+    1884,
+    1931
+   ],
+   "det": [
+    197,
+    373,
+    1947,
+    1959
+   ],
+   "iou": 0.954,
+   "side_dev": [
+    -19,
+    -3,
+    44,
+    25
+   ]
+  },
+  {
+   "file": "metro-coverage-analysis__docs__对照-改版前.png",
+   "gt": [
+    144,
+    227,
+    2654,
+    2407
+   ],
+   "det": [
+    764,
+    542,
+    1720,
+    2040
+   ],
+   "iou": 0.549,
+   "side_dev": [
+    620,
+    315,
+    -314,
+    -52
+   ]
+  },
+  {
+   "file": "spatial-price-model__docs__fig_residual_map.png",
+   "gt": [
+    237,
+    86,
+    2375,
+    1973
+   ],
+   "det": [
+    238,
+    85,
+    2375,
+    1974
+   ],
+   "iou": 0.999,
+   "side_dev": [
+    1,
+    -1,
+    1,
+    0
+   ]
+  }
+ ]
+}
