@@ -1,6 +1,6 @@
 {
  "n": 8,
- "note": "gt 留空，逐张核完填 [x,y,w,h]；改过的把 status 写改成 edited",
+ "note": "gt 留空，逐张核完填 [x,y,w,h]；改过的把 status 改成 edited；无图廓的满版图不进 IoU 统计",
  "pages": [
   {
    "file": "metro-coverage-analysis__docs__对照-改版前.png",
@@ -13,20 +13,17 @@
     2040
    ],
    "gt": null,
-   "status": "待核"
+   "status": "已核-误框",
+   "note": "满版地图、页面本无图廓，闸门框住了中间那块标注文字；gt 记 None，不进 IoU"
   },
   {
    "file": "dem-30m-pack__sample__dem_hillshade.png",
    "src": "dem-30m-pack/sample/dem_hillshade.png",
    "kind": "map",
-   "proposed_frame": [
-    0,
-    0,
-    923,
-    923
-   ],
+   "proposed_frame": null,
    "gt": null,
-   "status": "待核"
+   "status": "无图廓",
+   "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中"
   },
   {
    "file": "dem-30m-pack__sample__cover.png",
@@ -39,7 +36,8 @@
     545
    ],
    "gt": null,
-   "status": "待核"
+   "status": "待核",
+   "note": ""
   },
   {
    "file": "life-circle-accessibility__life_circle_layout.png",
@@ -52,7 +50,8 @@
     1558
    ],
    "gt": null,
-   "status": "待核"
+   "status": "待核",
+   "note": ""
   },
   {
    "file": "ndvi-chengdu__ndvi_layout.png",
@@ -65,7 +64,8 @@
     1766
    ],
    "gt": null,
-   "status": "待核"
+   "status": "待核",
+   "note": ""
   },
   {
    "file": "ndvi-chengdu__ndvi_map_gray.png",
@@ -78,33 +78,26 @@
     1628
    ],
    "gt": null,
-   "status": "待核"
+   "status": "待核",
+   "note": ""
   },
   {
    "file": "地形海报工具包__示例输出__输出_山的影子.png",
    "src": "地形海报工具包/示例输出/输出_山的影子.png",
    "kind": "poster",
-   "proposed_frame": [
-    0,
-    0,
-    1079,
-    1439
-   ],
+   "proposed_frame": null,
    "gt": null,
-   "status": "待核"
+   "status": "无图廓",
+   "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中"
   },
   {
    "file": "地形海报工具包__示例输出__输出_山河岩彩.png",
    "src": "地形海报工具包/示例输出/输出_山河岩彩.png",
    "kind": "poster",
-   "proposed_frame": [
-    0,
-    0,
-    1079,
-    1439
-   ],
+   "proposed_frame": null,
    "gt": null,
-   "status": "待核"
+   "status": "无图廓",
+   "note": "整页铺满、没有图廓（满版图），不算漏检也不算命中"
   }
  ]
 }

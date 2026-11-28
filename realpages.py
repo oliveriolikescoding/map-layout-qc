@@ -59,6 +59,13 @@ MANIFEST = [
 ]
 
 
+# 已人工判过的页：file → (状态, 说明)，collect 重跑不会冲掉
+PRESET = {
+    "metro-coverage-analysis__docs__对照-改版前.png":
+        ("已核-误框", "满版地图、页面本无图廓，闸门框住了中间那块标注文字；gt 记 None，不进 IoU"),
+}
+
+
 def sha1(p):
     h = hashlib.sha1()
     with open(p, "rb") as fh:
@@ -107,15 +114,23 @@ def collect():
         json.dump({"n": len(rows), "rows": rows}, fh, ensure_ascii=False, indent=1)
 
     maps = [r for r in rows if r.get("file") and r["has_map"] and r["kind"] in ("map", "poster")]
-    manual = [{"file": r["file"], "src": r["src"], "kind": r["kind"],
-               "proposed_frame": r["frame"], "gt": None, "status": "待核"}
-              for r in maps]
+    manual = []
+    for r in maps:
+        w, h = r["size"]
+        full = (r["frame"][2] * r["frame"][3]) / (w * h) >= 0.98
+        status, note = PRESET.get(r["file"], ("无图廓" if full else "待核", ""))
+        manual.append({"file": r["file"], "src": r["src"], "kind": r["kind"],
+                       "proposed_frame": None if (full and status == "无图廓") else r["frame"],
+                       "gt": None, "status": status,
+                       "note": note or ("整页铺满、没有图廓（满版图），不算漏检也不算命中" if full else "")})
     with open(os.path.join(BUILD, "frame_manual.json"), "w", encoding="utf-8") as fh:
-        json.dump({"n": len(manual), "note": "gt 留空，逐张核完填 [x,y,w,h]；改过的把 status 写改成 edited",
+        json.dump({"n": len(manual), "note": "gt 留空，逐张核完填 [x,y,w,h]；改过的把 status 改成 edited；"
+                                             "无图廓的满版图不进 IoU 统计",
                    "pages": manual}, fh, ensure_ascii=False, indent=1)
 
     for r in maps:
-        overlay(os.path.join(OUT, "images", r["file"]), r["frame"], r["file"])
+        if not any(m["file"] == r["file"] and m["status"] == "无图廓" for m in manual):
+            overlay(os.path.join(OUT, "images", r["file"]), r["frame"], r["file"])
 
     print_tally(rows)
     print(f"→ build/realpages.json / build/frame_manual.json / build/frame_review/*.png")
