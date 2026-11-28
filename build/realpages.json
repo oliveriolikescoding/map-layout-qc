@@ -1,5 +1,5 @@
 {
- "n": 26,
+ "n": 28,
  "rows": [
   {
    "src": "metro-coverage-analysis/coverage_map.png",
@@ -526,6 +526,56 @@
     4320,
     3300
    ]
+  },
+  {
+   "src": "life-circle-accessibility/life_circle_map.png",
+   "file": "life-circle-accessibility__life_circle_map.png",
+   "kind": "map",
+   "note": "生活圈地图版（此前漏收）",
+   "has_map": true,
+   "frame": [
+    182,
+    375,
+    1501,
+    1730
+   ],
+   "via": "panels",
+   "reason": "3 个面板，其中 1 个像地图",
+   "panels_n": 3,
+   "colors": 5,
+   "edge_strength": 2.99,
+   "axis_density": 0.003,
+   "area_ratio": 0.223,
+   "size": [
+    4320,
+    2700
+   ],
+   "iou_measured": 0.98
+  },
+  {
+   "src": "ndvi-chengdu/ndvi_map.png",
+   "file": "ndvi-chengdu__ndvi_map.png",
+   "kind": "map",
+   "note": "NDVI 地图版彩色（此前只收灰度版）",
+   "has_map": true,
+   "frame": [
+    132,
+    373,
+    1087,
+    1629
+   ],
+   "via": "panels",
+   "reason": "3 个面板，其中 2 个像地图",
+   "panels_n": 3,
+   "colors": 8,
+   "edge_strength": 21.45,
+   "axis_density": 0.017,
+   "area_ratio": 0.204,
+   "size": [
+    3507,
+    2481
+   ],
+   "iou_measured": 0.977
   }
  ]
 }

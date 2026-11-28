@@ -1,5 +1,5 @@
 {
- "n": 16,
+ "n": 18,
  "note": "gt 留空，逐张核完填 [x,y,w,h]；改过的把 status 改成 edited；无图廓的满版图不进 IoU 统计",
  "pages": [
   {
@@ -327,6 +327,50 @@
    ],
    "gate_via": "component",
    "gate_p_map": 1.0
+  },
+  {
+   "file": "life-circle-accessibility__life_circle_map.png",
+   "src": "life-circle-accessibility/life_circle_map.png",
+   "kind": "map",
+   "proposed_frame": [
+    182,
+    375,
+    1501,
+    1730
+   ],
+   "gt": [
+    192,
+    376,
+    1489,
+    1709
+   ],
+   "status": "已核-量线",
+   "note": "生活圈地图版（此前漏收）；GT 由边线检测量得（浅灰图廓线，阈值 <205）",
+   "gt_raw": null,
+   "gate_via": "panels",
+   "gate_iou": 0.98
+  },
+  {
+   "file": "ndvi-chengdu__ndvi_map.png",
+   "src": "ndvi-chengdu/ndvi_map.png",
+   "kind": "map",
+   "proposed_frame": [
+    132,
+    373,
+    1087,
+    1629
+   ],
+   "gt": [
+    140,
+    378,
+    1077,
+    1606
+   ],
+   "status": "已核-量线",
+   "note": "NDVI 地图版彩色（此前只收灰度版）；GT 由边线检测量得（浅灰图廓线，阈值 <205）",
+   "gt_raw": null,
+   "gate_via": "panels",
+   "gate_iou": 0.977
   }
  ]
 }

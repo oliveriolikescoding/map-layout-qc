@@ -161,6 +161,28 @@
     1973
    ],
    "done": true
+  },
+  {
+   "file": "life-circle-accessibility__life_circle_map.png",
+   "kind": "map",
+   "gt": [
+    192,
+    376,
+    1489,
+    1709
+   ],
+   "done": true
+  },
+  {
+   "file": "ndvi-chengdu__ndvi_map.png",
+   "kind": "map",
+   "gt": [
+    140,
+    378,
+    1077,
+    1606
+   ],
+   "done": true
   }
  ]
 }
