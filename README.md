@@ -214,11 +214,14 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 python figure_doctor.py --image 某图.png                 # 报告打到终端，同时落 build/doctor/<图名>.md
 python figure_doctor.py --image 某图.png --no-gate         # 已知是地图页，跳过闸门
 python figure_doctor.py --image 某图.png --md out.md --json-only
+python figure_doctor.py --image 某图.png --no-cite         # 缺项不带参考出处
 ```
 
 判定口径写死在文件头两行常量里：图例 / 图题 / 比例尺 / 指北针缺一即**不通过**（退出码 1）；图注与色标缺失只列「建议补」。闸门判非地图页时直接不通过，不再检查要素。
 
-样例输出见 `docs/体检报告样例.md`（一份地图页通过、一份图表页被闸门拦下）。四条单测在 `tests/test_figure_doctor.py`，`python -m pytest tests -q` 约 15 秒。
+**缺项带出处（`--cite`，默认开）**：报告里每个缺失项后面跟一行「→ 参考：`docs/某记录.md` §某节」，出处由兄弟仓 `geo-qa` 的语料检索给出（问句写在 `CITE_QUERY` 里，一类一句，如比例尺问「窄比例尺漏检」）。找不到相关段就不写这一行，不编出处；`geo-qa` 不在或缺语料时整体降级为空，体检结论不受影响。副作用是每次多约 0.3 秒建索引。
+
+样例输出见 `docs/体检报告样例.md`（一份地图页通过、一份图表页被闸门拦下）。五条单测在 `tests/test_figure_doctor.py`，`python -m pytest tests -q` 约 18 秒。
 
 ## 七、已知局限
 

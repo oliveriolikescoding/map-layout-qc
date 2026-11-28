@@ -55,6 +55,20 @@ def test_missing_required_element_fails():
     assert "比例尺" in v["reason"]
 
 
+def test_cite_line_and_no_cite_path():
+    """引用行只在有出处时出现；关掉引用后报告里不留「参考：」。"""
+    hit = {"repo": "map-layout-qc", "file": "map-layout-qc/docs/W15-拟真图件留出集.md",
+           "section": "六、比例尺漏检", "score": 57.6}
+    line = fd._cite_line(hit)
+    assert line.startswith(" → 参考：map-layout-qc/docs/W15-拟真图件留出集.md §六、比例尺漏检")
+    assert fd._cite_line(None) == ""
+    res = _res([_d("legend"), _d("north"), _d("caption")])
+    v = fd.verdict(res)
+    assert "参考：" not in fd.report_md(res, v, __file__)
+    assert "参考：" in fd.report_md(res, v, __file__, {"scalebar": hit})
+    assert fd.cite(["scalebar"], enabled=False) == {}
+
+
 @pytest.mark.skipif(not os.path.exists(os.path.join(HERE, "model_mix", "best.pt")),
                     reason="缺 model_mix/best.pt，跳过端到端")
 def test_ocr_source_field():

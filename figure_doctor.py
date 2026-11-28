@@ -29,6 +29,49 @@ LABEL = {"legend": "图例", "north": "指北针", "scalebar": "比例尺",
 REQUIRED = ["legend", "caption", "scalebar", "north"]
 OPTIONAL = ["note", "colorkey"]
 
+# 缺失项对应的检索问句（问的是「这类要素为什么常缺、怎么补」，用自己文档里的说法）
+CITE_QUERY = {
+    "legend": "图例挪到右下避让比例尺",
+    "north": "指北针误报怎么按形状排除",
+    "scalebar": "窄比例尺漏检",
+    "caption": "图题靠什么识别",
+    "note": "图注宽度按什么判定",
+    "colorkey": "分级设色色带怎么选",
+    "gate": "版面闸门阈值多少",
+}
+
+
+def cite(classes, enabled=True):
+    """到 geo-qa 语料里给每个缺失项找一段讲这事儿的文档，返回 {类: 出处}。
+
+    找不到就留空，不编出处；geo-qa 不在或跑不起来时整体降级为空，不影响体检结论。
+    """
+    if not enabled:
+        return {}
+    geo = os.path.join(os.path.dirname(HERE), "geo-qa")
+    if not os.path.isdir(geo):
+        return {}
+    try:
+        if geo not in sys.path:
+            sys.path.insert(0, geo)
+        import ask as geo_ask
+
+        bm = geo_ask.search.BM25(geo_ask.search.load())
+        geo_ask.pick_sentences.bm = bm
+        out = {}
+        for c in classes:
+            q = CITE_QUERY.get(c)
+            if not q:
+                continue
+            rows = bm.search_docs(q, k=1)
+            if not rows or rows[0]["score"] < geo_ask.MIN_SCORE:
+                continue
+            out[c] = {"repo": rows[0]["repo"], "file": rows[0]["source"],
+                      "section": rows[0]["title"], "score": rows[0]["score"]}
+        return out
+    except Exception:  # 引用只是附加信息，任何异常都不该让体检失败
+        return {}
+
 
 def run_detect(image, weights="model_mix/best.pt", tiles=2, infer_size=400,
                gate=True, thr=0.3, python=None):
@@ -65,8 +108,19 @@ def verdict(res):
             "optional_missing": optional_missing}
 
 
-def report_md(res, v, image):
+def _cite_line(hit):
+    """把一条检索出处写成报告里的一行附注；没有就返回空串（不编）。"""
+    if not hit:
+        return ""
+    rel = hit["file"]
+    if rel.startswith(hit["repo"] + "/"):
+        rel = rel[len(hit["repo"]) + 1:]
+    return f" → 参考：{hit['repo']}/{rel} §{hit['section']}"
+
+
+def report_md(res, v, image, cites=None):
     """Markdown 报告：只写观察到的事实，不写「表现良好」。"""
+    cites = cites or {}
     gate = res.get("page_gate") or {}
     size = os.path.getsize(image) / 1024 if os.path.exists(image) else float("nan")
     lines = [f"# 图件体检报告 · {os.path.basename(image)}", "",
@@ -96,14 +150,15 @@ def report_md(res, v, image):
     if v["missing"]:
         lines += ["", "## 需要处理", ""]
         for c in v["missing"]:
-            lines.append(f"- 缺{LABEL[c]}：该要素在本次链路里没有任何框。")
+            lines.append(f"- 缺{LABEL[c]}：该要素在本次链路里没有任何框。" + _cite_line(cites.get(c)))
     if v["optional_missing"]:
         lines += ["", "## 建议补", ""]
         for c in v["optional_missing"]:
-            lines.append(f"- 缺{LABEL[c]}：不是必需要素，但读者通常需要它。")
+            lines.append(f"- 缺{LABEL[c]}：不是必需要素，但读者通常需要它。" + _cite_line(cites.get(c)))
     if not v["missing"] and not v["optional_missing"] and gate and not gate.get("has_map"):
         lines += ["", "## 需要处理", "",
-                  f"- 闸门判为非地图页（p_map={gate.get('p_map')}）：不进入要素检查，六类一律记缺。"]
+                  f"- 闸门判为非地图页（p_map={gate.get('p_map')}）：不进入要素检查，六类一律记缺。"
+                  + _cite_line(cites.get("gate"))]
     elif not v["missing"] and not v["optional_missing"]:
         lines += ["", "## 需要处理", "", "- 无。"]
     lines += ["", "> 判定口径：图例 / 图题 / 比例尺 / 指北针缺一即不通过；图注与色标缺失只作建议。", ""]
@@ -121,6 +176,9 @@ def main():
     ap.add_argument("--no-gate", dest="gate", action="store_false")
     ap.add_argument("--md", default="")
     ap.add_argument("--json-only", dest="json_only", action="store_true")
+    ap.add_argument("--cite", dest="cite", action="store_true", default=True,
+                    help="缺失项附上 geo-qa 语料里的相关文档段（默认开）")
+    ap.add_argument("--no-cite", dest="cite", action="store_false")
     args = ap.parse_args()
     if not os.path.isabs(args.image):
         args.image = os.path.join(HERE, args.image)
@@ -128,7 +186,12 @@ def main():
     res = run_detect(args.image, args.weights, args.tiles, args.infer_size, args.gate, args.thr)
     v = verdict(res)
     res["verdict"] = v
-    md = report_md(res, v, args.image)
+    need = list(v["missing"]) + list(v["optional_missing"])
+    if gate := res.get("page_gate"):
+        if not gate.get("has_map"):
+            need.append("gate")
+    res["citations"] = cite(need, enabled=args.cite)
+    md = report_md(res, v, args.image, res["citations"])
 
     out_md = args.md or os.path.join(HERE, "build", "doctor",
                                      os.path.splitext(os.path.basename(args.image))[0] + ".md")
