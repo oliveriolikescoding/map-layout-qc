@@ -187,13 +187,45 @@ def _overlap_frac(a, b):
 
 
 THR_WHITE = 0.60    # 框内白底占比上限；CLI --thr-white 会改这个全局，evaluate 一起跟着走
+THR_CLS = 0.90      # --cls 模式下「这像不像地图」的门槛（真图 GT 裁块 p_map 全 1.000、合成图表 ≤0.003）
+USE_CLS = None      # None = 自动：环境里能 import torch 且权重在，就走分类器；否则退回纯几何
+                    # 显式 True/False 覆盖自动判定（--cls / --no-cls）
+_CLS = {}
+
+
+def _cls_ready():
+    """自动模式判定：torch 能 import 且 model_gate/best.pt 在，才走分类器。"""
+    try:
+        import torch  # noqa: F401
+    except Exception:
+        return False
+    return os.path.exists(os.path.join(HERE, "model_gate", "best.pt"))
+
+
+def _p_map(img, box):
+    """把候选框裁下来直接问分类器。按框裁块，不缩放到整页，保留框内的纹理与线密度。"""
+    import page_gate_cls as C
+    if "m" not in _CLS:
+        _CLS["m"] = C.load()
+    x1, y1, x2, y2 = [int(v) for v in box]
+    x1, y1 = max(0, x1), max(0, y1)
+    x2, y2 = min(img.size[0], x2 + 1), min(img.size[1], y2 + 1)
+    return C.p_map_img(img.crop((x1, y1, x2, y2)), model=_CLS["m"])
 
 
 def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr_colors=4,
-            thr_edge=1.3, aspect=(0.5, 2.6), thr_white=None):
-    """thr_white：框内白底占比上限，缺省取模块级 THR_WHITE（1.0 = 不启用）。"""
+            thr_edge=1.3, aspect=(0.5, 2.6), thr_white=None, use_cls=None, thr_cls=None):
+    """thr_white：框内白底占比上限，缺省取模块级 THR_WHITE（1.0 = 不启用）。
+
+    use_cls=True 时，「框内像不像地图」整体交给分类器（p_map ≥ thr_cls），
+    结构三元组（轴线/色块/边缘）只用来做几何预筛，不再做最终否决。
+    """
     if thr_white is None:
         thr_white = THR_WHITE
+    if use_cls is None:
+        use_cls = USE_CLS if USE_CLS is not None else _cls_ready()
+    if thr_cls is None:
+        thr_cls = THR_CLS
     img0 = Image.open(path).convert("RGB")
     w0, h0 = img0.size
     scale = min(1.0, max_side / max(w0, h0))
@@ -220,13 +252,19 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
                 wf = _white_frac(img, x, y, x + w, y + h)
                 # 面板级判据比整页更严：拼图页里表格栏、柱状栏与地图栏并排，
                 # 「色块 + 边缘」两条会被柱状图蹭过去（实测 life 的 (b)(c) 都蹭到过）。
-                ok = wf <= thr_white and (
-                    (axis < thr_axis and ncol >= thr_colors and edge >= 4.0) or
-                    (ncol >= 10 and edge >= 8.0))          # 栅格底图（NDVI 这类）
+                if use_cls:
+                    pm = _p_map(img, [x, y, x + w, y + h])
+                    ok = pm >= thr_cls
+                else:
+                    pm = None
+                    ok = wf <= thr_white and (
+                        (axis < thr_axis and ncol >= thr_colors and edge >= 4.0) or
+                        (ncol >= 10 and edge >= 8.0))      # 栅格底图（NDVI 这类）
                 rows.append({"frame": to_px_early([x, y, x + w, y + h]),
                              "area_ratio": round(w * h / (W * H), 3),
                              "axis_density": round(axis, 3), "colors": ncol,
-                             "edge_strength": edge, "white_frac": round(wf, 3), "is_map": bool(ok)})
+                             "edge_strength": edge, "white_frac": round(wf, 3),
+                             "p_map": None if pm is None else round(pm, 3), "is_map": bool(ok)})
             maps = [r for r in rows if r["is_map"]]
             maps.sort(key=lambda r: -r["area_ratio"])
             if maps:
@@ -251,10 +289,17 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
             continue
         axis, ncol, edge = _inner_stats(img, dark, x1, y1, x2, y2)
         wf = _white_frac(img, x1, y1, x2, y2)
-        ok = axis < thr_axis and ncol >= thr_colors and edge >= thr_edge and wf <= thr_white
+        if use_cls:
+            pm = _p_map(img, [x1, y1, x2, y2])
+            ok = pm >= thr_cls
+        else:
+            pm = None
+            ok = axis < thr_axis and ncol >= thr_colors and edge >= thr_edge and wf <= thr_white
         reason = "图廓闭合"
         if not ok:
-            if wf > thr_white:
+            if use_cls:
+                reason = f"裁块问分类器 p_map={pm:.3f} < {thr_cls}"
+            elif wf > thr_white:
                 reason = f"框内白底占 {wf:.2f}，像留白很多的图表"
             elif axis >= thr_axis:
                 reason = f"框内贯穿横线过多（{axis:.2f}），像图表轴线"
@@ -264,7 +309,8 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
                 reason = f"框内边缘强度 {edge:.2f} 偏低，像白底细线图"
         scored.append({"rect": [x1, y1, x2, y2], "area": round(area, 3), "edge": cov,
                        "axis": round(axis, 3), "colors": ncol, "edge_strength": edge,
-                       "white_frac": round(wf, 3), "ok": ok, "reason": reason})
+                       "white_frac": round(wf, 3),
+                       "p_map": None if pm is None else round(pm, 3), "ok": ok, "reason": reason})
     scored.sort(key=lambda r: -r["area"])
 
     good = [s for s in scored if s["ok"]]
@@ -279,12 +325,19 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
                 wf = _white_frac(img, x1, y1, x2, y2)
                 # 兜底路径不用「贯穿横线」判据：栅格底图（NDVI 这类）每行都可能有长水平边，
                 # 加密到 0.41 会被误杀；这里改用「色块多 + 边缘极强」这一对栅格图独有的特征。
-                ok = ncol >= 4 and edge >= 4.0 and wf <= thr_white
+                if use_cls:
+                    pm = _p_map(img, [x1, y1, x2, y2])
+                    ok = pm >= thr_cls
+                else:
+                    pm = None
+                    ok = ncol >= 4 and edge >= 4.0 and wf <= thr_white
                 good = [{"rect": [x1, y1, x2, y2], "area": round(area, 3),
                          "edge": _edge_cover(dark, x1, y1, x2, y2), "axis": round(axis, 3),
-                         "colors": ncol, "edge_strength": edge, "ok": ok,
+                         "colors": ncol, "edge_strength": edge,
+                         "p_map": None if pm is None else round(pm, 3), "ok": ok,
                          "reason": "图廓闭合（亮灰线兜底）" if ok else
-                                   f"兜底框内不像地图（色 {ncol} / 边 {edge:.2f} / 轴 {axis:.2f}）"}]
+                                   (f"兜底框 p_map={pm:.3f} < {thr_cls}" if use_cls else
+                                    f"兜底框内不像地图（色 {ncol} / 边 {edge:.2f} / 轴 {axis:.2f}）")}]
                 via = "component"
     good = [g for g in good if g["ok"]]
     to_px = to_px_early
@@ -304,7 +357,8 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
     out = {"file": str(path), "has_map": True, "frame": to_px(top["rect"]), "via": via,
            "reason": top["reason"], "area_ratio": top["area"], "edge_cover": top["edge"],
            "axis_density": top["axis"], "colors": top["colors"],
-           "edge_strength": top["edge_strength"], "candidates": len(scored), "size": [w0, h0]}
+           "edge_strength": top["edge_strength"],
+           "p_map": top.get("p_map"), "candidates": len(scored), "size": [w0, h0]}
     if panels:
         out["panels"] = [to_px_early(s["rect"]) for s in good]
     return out
@@ -444,12 +498,20 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--thr-white", dest="thr_white", type=float, default=None,
                     help="框内白底占比上限（默认 0.60，由真图集定：12 张真图最高 0.494，图表多在 0.38 以上）")
+    ap.add_argument("--cls", action="store_true",
+                    help="用分类器判「框内像不像地图」（p_map），替代结构三元组")
+    ap.add_argument("--thr-cls", dest="thr_cls", type=float, default=None)
+    ap.add_argument("--no-cls", dest="no_cls", action="store_true",
+                    help="强制走纯几何 + 结构判据（不加载分类器）")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
+    global THR_WHITE, USE_CLS, THR_CLS
     if args.thr_white is not None:
-        global THR_WHITE
         THR_WHITE = args.thr_white
+    USE_CLS = True if args.cls else (False if args.no_cls else None)
+    if args.thr_cls is not None:
+        THR_CLS = args.thr_cls
     if args.eval:
         run_eval(args.eval, args.out)
         return
@@ -466,6 +528,7 @@ def main():
     for p in args.image:
         r = analyze(p, min_area=args.min_area, panels=args.panels)
         print(f"{os.path.basename(p)}: has_map={r['has_map']} frame={r['frame']} {r['reason']} via={r.get('via')}"
+              + (f" p_map={r.get('p_map')}" if r.get("p_map") is not None else "")
               + (f" area={r.get('area_ratio')} axis={r.get('axis_density')} colors={r.get('colors')}"
                  f" edge={r.get('edge_strength')}" if r["has_map"] else ""))
 

@@ -138,7 +138,7 @@ def test_panels_failure_falls_through_to_whole_page(tmp_path):
         d.rectangle([x1 + 60, y1 + 60, x1 + 100, y1 + 100], fill=(200, 40, 60))
 
     p = _page_with_boxes(tmp_path, [(50, 50, 550, 550), (650, 50, 1150, 550)], bars)
-    r = G.analyze(p, panels=True)
+    r = G.analyze(p, panels=True, use_cls=False)
     assert not r["has_map"]
     assert "整页" in r["reason"], r["reason"]      # 回落到整页的证据
 
@@ -151,6 +151,24 @@ def test_white_frac_blocks_sparse_page(tmp_path):
             d.rectangle([x, y1 + 40, x + 30, y1 + 70], fill=(200, 40 + k * 30, 60))
 
     p = _page_with_boxes(tmp_path, [(50, 50, 1150, 550)], sparse)
-    r = G.analyze(p)
+    r = G.analyze(p, use_cls=False)
     assert not r["has_map"]
     assert "白底" in r["reason"], r["reason"]
+
+
+def test_cls_mode_rejects_structure_false_positive(tmp_path):
+    """分类器模式：结构判据会放过去的「方块拼图」，p_map 低，应当被拒。"""
+    torch = pytest.importorskip("torch", reason="无 torch，跳过分类器用例")
+    if not os.path.exists(os.path.join(ROOT, "model_gate", "best.pt")):
+        pytest.skip("缺 model_gate/best.pt")
+
+    def blocks(d, x1, y1, x2, y2):                   # 5 个彩色方块 + 一点线，像「成片色块很多」的图表
+        for k in range(5):
+            x = x1 + 60 + k * 90
+            d.rectangle([x, y1 + 60, x + 70, y1 + 340], fill=(40 + k * 40, 90, 160))
+            d.line([x, y1 + 360, x + 70, y1 + 360], fill=(0, 0, 0), width=3)
+
+    p = _page_with_boxes(tmp_path, [(50, 50, 1150, 550)], blocks)
+    r_geo = G.analyze(p, use_cls=False)
+    r_cls = G.analyze(p, use_cls=True)
+    assert r_cls["has_map"] is False, f"分类器放过：{r_cls['reason']}"

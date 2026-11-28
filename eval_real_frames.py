@@ -26,6 +26,12 @@ def is_fullbleed(gt, size):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cls", action="store_true", help="用分类器判「框内像不像地图」")
+    args = ap.parse_args()
+    if args.cls:
+        G.USE_CLS = True
     rows = json.load(open(REAL, encoding="utf-8"))["rows"]
     manual = {p["file"]: p for p in json.load(open(MANUAL, encoding="utf-8"))["pages"]}
     pos, neg, ious = [], [], []
