@@ -45,6 +45,10 @@ TEMPLATE = """<!doctype html>
   #ref { position: absolute; border: 1px dashed #06c; pointer-events: none; }
   #probe { position: absolute; border: 1px dashed #0a7; pointer-events: none; }
   .hint { color: #666; font-size: 12px; }
+  #loupe { position: fixed; right: 16px; bottom: 16px; width: 200px; padding: 6px;
+           background: #fff; border: 1px solid #bbb; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  #loupe canvas { display: block; width: 188px; height: 188px; image-rendering: pixelated; }
+  #loupe .lc { font: 12px/1.4 "Microsoft YaHei", system-ui, sans-serif; color: #444; text-align: center; }
 </style>
 <div class="bar">
   <b>图廓框标注</b>
@@ -62,6 +66,8 @@ TEMPLATE = """<!doctype html>
   <span class="hint" id="kind"></span>
   <span class="hint" id="stat"></span>
 </div>
+<div id="loupe"><canvas id="lcanvas" width="188" height="188"></canvas>
+  <div class="lc" id="lcoord">把鼠标移到图面上，这里显示 6× 放大</div></div>
 <div class="wrap">
   <div class="stage">
     <div class="list" id="list"></div>
@@ -71,6 +77,8 @@ TEMPLATE = """<!doctype html>
   </div>
   <div class="hint">
     拖拽画框；数值框可按 ↑↓ 微调 1 px；<b>空框表示该页没有图廓</b>（不是漏标）。
+    找不到边线时用右下角 6× 放大镜：<b>框的是「地图内容停止处」</b>（底图纹理/填色消失、变成纯白的那一列行），
+    不是等画出来的边框线；图面渐隐就取最后一个还有纹理的像素；整页都是图面则留空框。
     蓝虚线是闸门框（只作参考，点「用闸门框」可一键采纳）。框会被自动夹在图像范围内，拖出界也不会留下误差。原图只读：这里画的框不会写回图片，导出的是坐标 JSON。
   </div>
 </div>
@@ -86,6 +94,26 @@ const $ = id => document.getElementById(id);
 const img = $("img"), box = $("box"), ref = $("ref"), probe = $("probe"), viewer = $("viewer"), sheet = $("sheet");
 
 function scale() { return img.naturalWidth / img.clientWidth || 1; }
+
+const lctx = document.getElementById("lcanvas").getContext("2d");
+lctx.imageSmoothingEnabled = false;
+
+function loupe(cx, cy) {
+  // cx, cy 是原图坐标；取 32×32 原图像素，放大到 188（≈6×），并画出十字对准光标
+  const src = 32, dst = 188;
+  const sx = Math.max(0, Math.min(img.naturalWidth - src, Math.round(cx - src / 2)));
+  const sy = Math.max(0, Math.min(img.naturalHeight - src, Math.round(cy - src / 2)));
+  lctx.clearRect(0, 0, dst, dst);
+  if (img.naturalWidth) lctx.drawImage(img, sx, sy, src, src, 0, 0, dst, dst);
+  const k = dst / src;
+  const px = (cx - sx) * k, py = (cy - sy) * k;
+  lctx.strokeStyle = "rgba(220,0,0,.9)"; lctx.lineWidth = 1;
+  lctx.beginPath();
+  lctx.moveTo(px, 0); lctx.lineTo(px, dst);
+  lctx.moveTo(0, py); lctx.lineTo(dst, py);
+  lctx.stroke();
+  document.getElementById("lcoord").textContent = `x=${cx}  y=${cy}  （6× 放大，十字对准光标）`;
+}
 
 function clampBox(f, pg) {                   // 框限制在图像内，避免拖出边界产生 1~N px 的伪误差
   const p = pg || PAGES[cur], W = p.w, H = p.h;
@@ -155,6 +183,7 @@ window.addEventListener("mousemove", e => {
     probe.style.left = (e.clientX - r.left) + "px"; probe.style.top = (e.clientY - r.top) + "px";
     probe.style.width = "1px"; probe.style.height = "1px";
     probe.title = cx + "," + cy;
+    loupe(cx, cy);
   }
   if (!drag) return;
   const x1 = Math.min(drag.x0, (e.clientX - r.left) * s), y1 = Math.min(drag.y0, (e.clientY - r.top) * s);
