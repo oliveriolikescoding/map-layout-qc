@@ -1,0 +1,70 @@
+{
+ "n": 4,
+ "mean_iou": 0.988,
+ "rows": [
+  {
+   "file": "dem-30m-pack__sample__cover.png",
+   "gt": [
+    72,
+    68,
+    539,
+    538
+   ],
+   "det": [
+    68,
+    67,
+    543,
+    545
+   ],
+   "iou": 0.98
+  },
+  {
+   "file": "life-circle-accessibility__life_circle_layout.png",
+   "gt": [
+    140,
+    188,
+    1405,
+    1558
+   ],
+   "det": [
+    140,
+    188,
+    1405,
+    1558
+   ],
+   "iou": 1.0
+  },
+  {
+   "file": "ndvi-chengdu__ndvi_layout.png",
+   "gt": [
+    138,
+    185,
+    1185,
+    1766
+   ],
+   "det": [
+    138,
+    185,
+    1185,
+    1766
+   ],
+   "iou": 1.0
+  },
+  {
+   "file": "ndvi-chengdu__ndvi_map_gray.png",
+   "gt": [
+    137,
+    379,
+    1076,
+    1601
+   ],
+   "det": [
+    130,
+    371,
+    1087,
+    1628
+   ],
+   "iou": 0.973
+  }
+ ]
+}

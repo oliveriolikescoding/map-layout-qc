@@ -8,9 +8,18 @@ import argparse
 import json
 import os
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+FONT = None
+for _f in ("C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/simsun.ttc",
+           "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"):
+    if os.path.exists(_f):
+        try:
+            FONT = ImageFont.truetype(_f, 18)
+            break
+        except Exception:
+            pass
 MANUAL = os.path.join(HERE, "build", "frame_manual.json")
 IMAGES = os.path.join(HERE, "data_realpages", "images")
 VIS = os.path.join(HERE, "build", "frame_review_gt")
@@ -25,11 +34,17 @@ def iou(a, b):
     return inter / max(aw * ah + bw * bh - inter, 1)
 
 
+def side_dev(gt, det):
+    """左、上、右、下四边的差（px，正数表示闸门框更外扩）。"""
+    return [det[0] - gt[0], det[1] - gt[1],
+            (det[0] + det[2]) - (gt[0] + gt[2]), (det[1] + det[3]) - (gt[1] + gt[3])]
+
+
 def draw_cmp(path, gt, det, out):
     im = Image.open(path).convert("RGB")
     w0, h0 = im.size
     W = 900
-    im = im.resize((W, int(round(h0 * W / w0))))
+    im = im.resize((W, int(round(h0 * W / w0))), Image.LANCZOS)
     s = im.size[0] / w0
     d = ImageDraw.Draw(im, "RGBA")
     if det:
@@ -38,8 +53,10 @@ def draw_cmp(path, gt, det, out):
     if gt:
         d.rectangle([v * s for v in (gt[0], gt[1], gt[0] + gt[2], gt[1] + gt[3])],
                     outline=(0, 140, 70), width=2)
-    d.text((8, 8), f"绿=人工 GT {gt} 红=闸门 {det}  IoU={iou(gt, det) if gt and det else 0:.3f}",
-           fill=(20, 20, 20))
+    line = (f"绿=人工GT {gt}   红=闸门 {det}   IoU={iou(gt, det) if gt and det else 0:.3f}   "
+            f"边差(左/上/右/下)={side_dev(gt, det) if gt and det else '-'}")
+    d.rectangle([0, 0, im.size[0], 26], fill=(255, 255, 255, 235))
+    d.text((8, 4), line, fill=(20, 20, 20), font=FONT)
     im.save(out)
 
 

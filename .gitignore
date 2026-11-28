@@ -24,6 +24,8 @@ build/*
 !build/frame_data.json
 !build/realpages.json
 !build/frame_manual.json
+!build/frame_gt.json
+!build/frame_real_iou.json
 !build/gate_cross_renderer.json
 !build/rp_01*.json
 !build/rp_real_*.json
