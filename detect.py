@@ -68,6 +68,24 @@ def build_model(pretrained=True):
     return model
 
 
+def pick_device(args):
+    """--device auto|cuda|cpu；auto 有卡就用卡，没卡退回 CPU。"""
+    want = getattr(args, "device", "auto")
+    if want == "cpu":
+        return torch.device("cpu")
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if want == "cuda":
+        raise SystemExit("--device cuda，但当前 python 环境 torch.cuda.is_available() 为 False")
+    return torch.device("cpu")
+
+
+def describe_device(dev):
+    if dev.type == "cuda":
+        return f"cuda:{torch.cuda.current_device()} {torch.cuda.get_device_name(0)} / torch {torch.__version__}"
+    return f"cpu / torch {torch.__version__}"
+
+
 def collate(batch):
     return tuple(zip(*batch))
 
@@ -75,16 +93,24 @@ def collate(batch):
 def train(args):
     torch.manual_seed(42)
     np.random.seed(42)
+    dev = pick_device(args)
+    print(f"device: {describe_device(dev)}", flush=True)
     ds = CocoDet(args.data, "train", args.size, args.limit)
-    dl = torch.utils.data.DataLoader(ds, batch_size=args.batch, shuffle=True,
-                                     collate_fn=collate, num_workers=0)
-    model = build_model(True)
+    dl = torch.utils.data.DataLoader(ds, batch_size=args.batch, shuffle=True, collate_fn=collate,
+                                     num_workers=args.workers,
+                                     pin_memory=bool(getattr(args, "pin", False)) and dev.type == "cuda",
+                                     persistent_workers=(args.workers > 0))
+    model = build_model(True).to(dev)
     last = os.path.join(args.out, "last.pt")
     if args.resume and os.path.exists(last):
-        model.load_state_dict(torch.load(last, map_location="cpu")["model"])
+        model.load_state_dict(torch.load(last, map_location=dev)["model"])
         print("从 last.pt 继续", flush=True)
     opt = torch.optim.SGD([p for p in model.parameters() if p.requires_grad], lr=args.lr,
                           momentum=0.9, weight_decay=5e-4)
+    use_amp = bool(args.amp) and dev.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    if use_amp:
+        print("amp: 开启（fp16 自动混合精度）", flush=True)
     os.makedirs(args.out, exist_ok=True)
     log = []
     best = float("inf")
@@ -92,10 +118,14 @@ def train(args):
         model.train()
         t0, tot = time.time(), 0.0
         for it, (imgs, tgts) in enumerate(dl):
-            loss = sum(v for v in model(imgs, tgts).values())
-            opt.zero_grad()
-            loss.backward()
-            opt.step()
+            imgs = [x.to(dev, non_blocking=True) for x in imgs]
+            tgts = [{k: (v.to(dev) if torch.is_tensor(v) else v) for k, v in t.items()} for t in tgts]
+            with torch.amp.autocast("cuda", enabled=use_amp):
+                loss = sum(v for v in model(imgs, tgts).values())
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.step(opt)
+            scaler.update()
             tot += float(loss.detach())
             if it % 20 == 0:
                 print(f"  epoch {epoch+1} iter {it}/{len(dl)} loss {float(loss):.3f} "
@@ -104,22 +134,25 @@ def train(args):
                 break
         avg = tot / (it + 1)
         log.append({"epoch": epoch + 1, "loss": round(avg, 4), "iters": it + 1,
-                    "seconds": round(time.time() - t0, 1)})
+                    "seconds": round(time.time() - t0, 1), "device": describe_device(dev)})
         torch.save({"model": model.state_dict(), "size": args.size}, os.path.join(args.out, "last.pt"))
         if avg < best:
             best = avg
             torch.save({"model": model.state_dict(), "size": args.size}, os.path.join(args.out, "best.pt"))
         print(f"epoch {epoch+1}: avg loss {avg:.4f}, {log[-1]['seconds']}s", flush=True)
+    if dev.type == "cuda":
+        print(f"peak vram: {torch.cuda.max_memory_allocated()/1024**3:.2f} GB", flush=True)
     with open(os.path.join(args.out, "train_log.json"), "w", encoding="utf-8") as fh:
         json.dump(log, fh, indent=1)
 
 
 @torch.no_grad()
 def infer(args):
-    ckpt = torch.load(args.weights, map_location="cpu")
+    dev = pick_device(args)
+    ckpt = torch.load(args.weights, map_location=dev)
     model = build_model(False)
     model.load_state_dict(ckpt["model"])
-    model.eval()
+    model.to(dev).eval()
     size = ckpt["size"]
 
     coco = json.load(open(os.path.join(args.data, "annotations", f"{args.split}.json"), encoding="utf-8"))
@@ -129,7 +162,7 @@ def infer(args):
         w0, h0 = img.size
         scale = size / min(w0, h0)
         img = TF.resize(img, [int(round(h0 * scale)), int(round(w0 * scale))])
-        x = TF.pil_to_tensor(img).float() / 255.0
+        x = (TF.pil_to_tensor(img).float() / 255.0).to(dev)
         out = model([x])[0]
         for box, lab, sc in zip(out["boxes"], out["labels"], out["scores"]):
             if float(sc) < args.thr:
@@ -146,16 +179,17 @@ def infer(args):
 @torch.no_grad()
 def infer_image(args):
     """单张图推理（无标注），用于真实图件。输出 JSON 到 args.out。"""
-    ckpt = torch.load(args.weights, map_location="cpu")
+    dev = pick_device(args)
+    ckpt = torch.load(args.weights, map_location=dev)
     model = build_model(False)
     model.load_state_dict(ckpt["model"])
-    model.eval()
+    model.to(dev).eval()
     size = args.infer_size or ckpt["size"]
     img = Image.open(args.image).convert("RGB")
     w0, h0 = img.size
     scale = size / min(w0, h0)
     r = TF.resize(img, [int(round(h0 * scale)), int(round(w0 * scale))])
-    x = TF.pil_to_tensor(r).float() / 255.0
+    x = (TF.pil_to_tensor(r).float() / 255.0).to(dev)
     out = model([x])[0]
     dets = []
     for box, lab, sc in zip(out["boxes"], out["labels"], out["scores"]):
@@ -183,10 +217,11 @@ def infer_image(args):
 def infer_tiles(args):
     """分块推理：整图 + k×k 重叠切块，各自缩到短边 size，映射回原图后按类做 NMS 合并。
     用于分辨率远大于训练域的图件（多面板拼图、A4 大图）。"""
-    ckpt = torch.load(args.weights, map_location="cpu")
+    dev = pick_device(args)
+    ckpt = torch.load(args.weights, map_location=dev)
     model = build_model(False)
     model.load_state_dict(ckpt["model"])
-    model.eval()
+    model.to(dev).eval()
     size = args.infer_size or ckpt["size"]
     img = Image.open(args.image).convert("RGB")
     w0, h0 = img.size
@@ -196,7 +231,7 @@ def infer_tiles(args):
     def run(crop, ox, oy):
         sf = size / min(crop.size)
         r = TF.resize(crop, [int(round(crop.size[1] * sf)), int(round(crop.size[0] * sf))])
-        out = model([TF.pil_to_tensor(r).float() / 255.0])[0]
+        out = model([(TF.pil_to_tensor(r).float() / 255.0).to(dev)])[0]
         for b, l, sc in zip(out["boxes"], out["labels"], out["scores"]):
             if float(sc) < args.thr:
                 continue
@@ -242,6 +277,14 @@ def infer_tiles(args):
                 if inter > 0.75 * (bw * bh):
                     drop.add(j)
         keep = [d for k, d in enumerate(keep) if k not in drop]
+    # 类形状约束：指北针是竖长三角（高/宽 >= 0.7），比例尺是横长条（宽/高 >= 2.0）。
+    # 实测误报就是「把黑白比例尺认成指北针」（高/宽 0.5 左右），这条按几何直接掐掉。
+    if keep:
+        keep = [d for d in keep
+                if not (d["category"] == "north" and d["bbox"][2] > 0
+                        and d["bbox"][3] / d["bbox"][2] < 0.7)
+                and not (d["category"] == "scalebar" and d["bbox"][3] > 0
+                         and d["bbox"][2] / d["bbox"][3] < 2.0)]
     keep.sort(key=lambda d: -d["score"])
     if args.merge_text:  # 同一行文字被分块切碎时，按「同高、水平相邻」合并
         for cls in ("caption", "note"):
@@ -328,6 +371,10 @@ def main():
     ap.add_argument("--merge-text", dest="merge_text", action="store_true")
     ap.add_argument("--ocr-text", dest="ocr_text", action="store_true")
     ap.add_argument("--page-gate", dest="page_gate", action="store_true")
+    ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"], help="auto 有卡用卡")
+    ap.add_argument("--workers", type=int, default=0, help="DataLoader 进程数，>0 时需能 pickle 数据集")
+    ap.add_argument("--amp", action="store_true", help="fp16 自动混合精度（仅 cuda 生效）")
+    ap.add_argument("--pin", action="store_true", help="DataLoader 锁页内存（提交内存紧张时会失败，默认关）")
     args = ap.parse_args()
     if args.train:
         args.out = args.model_dir
@@ -345,3 +392,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

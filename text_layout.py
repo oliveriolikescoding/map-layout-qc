@@ -65,17 +65,24 @@ def classify(rows, bottom=0.80):
         cap = _merge_rows(group)
 
     floor = (cap["y1"] - 0.006) if cap else 0.86
-    wide = [r for r in cand if r["y0"] >= floor and r["x0"] < 0.16 and (r["x1"] - r["x0"]) > 0.35]
+    band = [r for r in cand if r["y0"] >= floor]
     note = None
-    if wide:
-        wide.sort(key=lambda r: r["y0"])
-        para = [wide[0]]
-        for r in cand:
-            if r["y0"] <= para[-1]["y1"]:
-                continue
-            if r["x0"] < 0.20 and r["y0"] - para[-1]["y1"] < 0.014:
-                para.append(r)
-        note = _merge_rows(para)
+    if band:
+        # 图注是「贴着版面左缘起的宽行」，宽度不写死阈值（实测 0.28–0.40 都在用），
+        # 改成相对判据：与带内最小左缘对齐、且明显宽于普通行（>=0.18 页宽）。
+        m = min(r["x0"] for r in band)
+        wide = [r for r in band if abs(r["x0"] - m) <= 0.02 and (r["x1"] - r["x0"]) >= 0.18]
+        if not wide:   # 兜底：图注若不是左缘对齐（居中排），退回「够宽的整行」
+            wide = [r for r in band if (r["x1"] - r["x0"]) >= 0.35]
+        if wide:
+            wide.sort(key=lambda r: r["y0"])
+            para = [wide[0]]
+            for r in band:
+                if r["y0"] <= para[-1]["y1"]:
+                    continue
+                if abs(r["x0"] - m) <= 0.02 and r["y0"] - para[-1]["y1"] < 0.014:
+                    para.append(r)
+            note = _merge_rows(para)
     return {"caption": cap, "note": note}, cand
 
 
