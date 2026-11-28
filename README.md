@@ -81,6 +81,27 @@ python detect.py --infer --image 某图.png --weights model/best.pt --infer-size
 
 输出 JSON 含原图宽高、`n_boxes` 与逐框 `category`/`bbox`（原图像素坐标，左上角 + 宽高）/`score`。`--infer-size` 覆盖训练时的短边 400 px，真实图件分辨率高时可放大输入，代价是耗时上升。
 
+**GPU 训练（2026-11-28 补齐）**：`detect.py` 原先没有设备概念——`build_model()` 建在 CPU、训练循环里不做 `.to()`、`torch.load` 写死 `map_location="cpu"`，所以即使 `conda activate gpu` 再跑也还是 CPU 训练（600 步 2.1 s/it）。现在加了 `--device auto|cuda|cpu`（默认 auto）、`--workers`、`--amp`、`--pin`，训练与三条推理入口（`--infer`、`--image`、`--tiles`）都跟设备走。
+
+```bash
+# 独立环境 gpu（conda，Python 3.10 + torch 2.6.0+cu124），不动 base 的 cpu 版 torch
+C:\Users\kitagawa\anaconda3\envs\gpu\python.exe detect.py --train --epochs 3 --limit 900 --max-iters 200 --batch 4 --size 800 --workers 4 --data data_mix --model-dir model_mix
+```
+
+实测（RTX 2070 8 GB）：
+
+| 配置 | 单步 | 峰值显存 |
+|---|---|---|
+| CPU `torch 2.15.0+cpu`，batch 2 @400 | 2.10 s | — |
+| CUDA，batch 4 @400，workers 0 | 0.34 s | 0.97 GB |
+| CUDA，batch 4 @800，workers 4 | 0.20 s | 1.00 GB |
+| CUDA + `--amp`，batch 2 @400 | 0.30 s | 0.53 GB |
+
+- 显存不是约束（8 GB 里只用 1 GB），DataLoader 才是：`num_workers=0` 时 PIL 解码 + 缩放占掉大半单步时间，`--workers 4` 后单步从 0.34 s 降到 0.20 s（约 10 倍于 CPU）。
+- `--amp` 在 800 px / batch 4 会 CUDA OOM（检测头 ROI 分支的 fp16 临时张量），400 px / batch 2 可用且稳定。
+- `--pin`（锁页内存）默认关：本机提交内存余量只有约 4 GB，`workers=4` 同时开锁页会 `cublasCreate` 报 CUBLAS_STATUS_ALLOC_FAILED，关掉即正常。
+- GPU 推理与 CPU 结果逐框一致：test 100 张、501 框、mAP@0.5 = 1.0000，留证 `build/eval_model_gpu_verify.json`。
+
 出图字体由 `fontkit.py` 准备：从 `simsun.ttc` 抽出字面并删掉内嵌点阵表（EBLC/EBDT）后注册，`figs.py` 调 `fontkit.setup()` 启用 `["Times New Roman", "SimSun"]` 逐字回退，汉字宋体、数字与西文 Times。
 
 规则法：先用图廓线判定三种版式，再在 `slots.json` 的槽位内按像素结构判断要素有无（文字看暗像素密度、图例看色块计数、比例尺看长暗条、色标看纵向明度梯度、指北针看暗像素占比），槽位命中即按槽位框输出。
@@ -196,4 +217,4 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 
 ## 八、依赖
 
-`matplotlib`、`numpy`、`scipy`、`Pillow`、`torch`、`torchvision`，走 OCR 分支时另需 `rapidocr-onnxruntime`（模型随包内置，首次调用不必联网）。当前机器版本：matplotlib 3.11.2、numpy 2.5.5、scipy 1.18.1、torch 2.15.0+cpu、torchvision 0.29.2+cpu；闸门训练另用 `gpu` 环境（conda，Python 3.10 + torch 2.6.0+cu124，RTX 2070）。注意 CUDA 版 torch 在 Windows 上开 DataLoader 多 worker 会因页面文件不足报 WinError 1455，训练脚本里用 `num_workers=0`。
+`matplotlib`、`numpy`、`scipy`、`Pillow`、`torch`、`torchvision`，走 OCR 分支时另需 `rapidocr-onnxruntime`（模型随包内置，首次调用不必联网）。base 环境是 CPU 版：matplotlib 3.11.2、numpy 2.5.5、scipy 1.18.1、torch 2.15.0+cpu、torchvision 0.29.2+cpu；训练走独立 `gpu` 环境（conda，Python 3.10 + torch 2.6.0+cu124，RTX 2070 8 GB，`--device auto`）。本机页面文件只有 4.2 GB、提交内存余量约 4 GB，所以 `--pin`（锁页内存）默认关闭：开锁页再叠 `workers>0` 会 `cublasCreate` 失败；只开 `--workers 4`、不锁页则正常（1455 报错是锁页 + 多 worker 一起时的表现）。

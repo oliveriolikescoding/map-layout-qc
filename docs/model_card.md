@@ -19,7 +19,19 @@
 
 ## 3. 模型
 
-`torchvision.models.detection.fasterrcnn_mobilenet_v3_large_fpn(weights='DEFAULT')`，替换 box predictor 为 7 类（含背景），冻结 backbone。输入短边 400 px，batch 2，SGD lr 0.005 / momentum 0.9 / weight decay 5e-4，累计 600 步（3 轮 × 200 步），CPU 训练约 21 min。推理单图 0.6 s（CPU）。
+`torchvision.models.detection.fasterrcnn_mobilenet_v3_large_fpn(weights='DEFAULT')`，替换 box predictor 为 7 类（含背景），冻结 backbone。输入短边 400 px，batch 2，SGD lr 0.005 / momentum 0.9 / weight decay 5e-4，累计 600 步（3 轮 × 200 步），CPU 训练约 21 min。
+
+2026-11-28 起脚本支持 CUDA（`--device auto` 默认）、`--workers`、`--amp`；训练在独立 conda 环境 `gpu`（Python 3.10 + torch 2.6.0+cu124，RTX 2070 8 GB）里跑：
+
+| 配置 | 单步 | 峰值显存 |
+|---|---|---|
+| CPU（torch 2.15.0+cpu，batch 2 @400 px） | 2.10 s | — |
+| CUDA（batch 4 @400 px，workers 0） | 0.34 s | 0.97 GB |
+| CUDA（batch 4 @800 px，workers 4） | 0.20 s | 1.00 GB |
+| CUDA + `--amp`（batch 2 @400 px） | 0.30 s | 0.53 GB |
+
+显存不是约束（8 GB 只用 1 GB），瓶颈在数据加载：`workers=4` 后单步从 0.34 s 降到 0.20 s。`--amp` 在 800 px / batch 4 会 CUDA OOM（ROI 分支 fp16 临时张量），400 px 可用。`--pin` 默认关（本机提交内存余量约 4 GB，锁页叠多 worker 会 `cublasCreate` 失败）。GPU 与 CPU 推理结果逐框一致（test 100 张、501 框、mAP@0.5 = 1.0000，`build/eval_model_gpu_verify.json`）。
+
 
 ## 4. 指标（test 100 张，IoU 0.5，得分阈值 0.30，全点积分）
 
