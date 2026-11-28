@@ -11,6 +11,7 @@ build/*
 !build/eval_cross_model.json
 !build/eval_cross.json
 !build/eval_ocr_test.json
+!build/eval_model_gpu_verify.json
 !build/negative_control.json
 !build/eval_mix_test.json
 !build/eval_mix_cross.json
@@ -31,3 +32,4 @@ model_gate/
 
 data_fakereal/
 model_gpu*/
+
