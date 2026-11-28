@@ -213,7 +213,7 @@ def _p_map(img, box):
     return C.p_map_img(img.crop((x1, y1, x2, y2)), model=_CLS["m"])
 
 
-def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr_colors=4,
+def analyze(path, max_side=0, min_area=0.10, panels=False, thr_axis=0.30, thr_colors=4,
             thr_edge=1.3, aspect=(0.5, 2.6), thr_white=None, use_cls=None, thr_cls=None):
     """thr_white：框内白底占比上限，缺省取模块级 THR_WHITE（1.0 = 不启用）。
 
@@ -228,7 +228,7 @@ def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr
         thr_cls = THR_CLS
     img0 = Image.open(path).convert("RGB")
     w0, h0 = img0.size
-    scale = min(1.0, max_side / max(w0, h0))
+    scale = 1.0 if max_side <= 0 else min(1.0, max_side / max(w0, h0))   # max_side<=0 = 原图分辨率
     img = img0.resize((int(round(w0 * scale)), int(round(h0 * scale)))) if scale < 1 else img0
     W, H = img.size
     dark = np.asarray(img.convert("L")) < 200

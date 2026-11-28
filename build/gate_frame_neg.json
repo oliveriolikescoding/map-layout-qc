@@ -328,7 +328,7 @@
    "file": "chart_0053.png",
    "has_map": false,
    "frame": null,
-   "reason": "裁块问分类器 p_map=0.002 < 0.9"
+   "reason": "没有闭合的图廓矩形"
   },
   {
    "file": "chart_0054.png",
@@ -376,7 +376,7 @@
    "file": "chart_0061.png",
    "has_map": false,
    "frame": null,
-   "reason": "裁块问分类器 p_map=0.001 < 0.9"
+   "reason": "裁块问分类器 p_map=0.002 < 0.9"
   },
   {
    "file": "chart_0062.png",
@@ -646,7 +646,7 @@
    "file": "chart_0106.png",
    "has_map": false,
    "frame": null,
-   "reason": "裁块问分类器 p_map=0.000 < 0.9"
+   "reason": "没有闭合的图廓矩形"
   },
   {
    "file": "chart_0107.png",
@@ -934,7 +934,7 @@
    "file": "chart_0154.png",
    "has_map": false,
    "frame": null,
-   "reason": "裁块问分类器 p_map=0.000 < 0.9"
+   "reason": "没有闭合的图廓矩形"
   },
   {
    "file": "chart_0155.png",
@@ -1162,7 +1162,7 @@
    "file": "chart_0192.png",
    "has_map": false,
    "frame": null,
-   "reason": "没有闭合的图廓矩形"
+   "reason": "裁块问分类器 p_map=0.000 < 0.9"
   },
   {
    "file": "chart_0193.png",
@@ -1396,7 +1396,7 @@
    "file": "chart_0231.png",
    "has_map": false,
    "frame": null,
-   "reason": "裁块问分类器 p_map=0.000 < 0.9"
+   "reason": "没有闭合的图廓矩形"
   },
   {
    "file": "chart_0232.png",
@@ -1708,7 +1708,7 @@
    "file": "chart_0283.png",
    "has_map": false,
    "frame": null,
-   "reason": "裁块问分类器 p_map=0.000 < 0.9"
+   "reason": "裁块问分类器 p_map=0.001 < 0.9"
   },
   {
    "file": "chart_0284.png",
@@ -1804,7 +1804,7 @@
    "file": "chart_0299.png",
    "has_map": false,
    "frame": null,
-   "reason": "没有闭合的图廓矩形"
+   "reason": "裁块问分类器 p_map=0.000 < 0.9"
   }
  ]
 }
