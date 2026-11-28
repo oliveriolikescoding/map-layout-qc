@@ -1,0 +1,85 @@
+{
+ "file": "data_realmap/images/sichuan.png",
+ "width": 3507,
+ "height": 2481,
+ "infer_short_side": 400,
+ "tiles": 2,
+ "ocr_text": true,
+ "page_gate": {
+  "impl": "both",
+  "cls_p_map": 1.0,
+  "cls_has_map": true,
+  "p_map": 1.0,
+  "thr": 0.25,
+  "has_map": true,
+  "frame": [
+   328,
+   333,
+   1831,
+   1563
+  ],
+  "reason": "图廓闭合",
+  "via": "lines",
+  "area_ratio": 0.329,
+  "axis_density": 0.0,
+  "colors": 7,
+  "edge_strength": 2.55
+ },
+ "n_boxes": 5,
+ "detections": [
+  {
+   "category": "legend",
+   "bbox": [
+    2331.4,
+    602.5,
+    332.1,
+    406.2
+   ],
+   "score": 0.9606
+  },
+  {
+   "category": "north",
+   "bbox": [
+    2060.3,
+    409.6,
+    45.8,
+    134.4
+   ],
+   "score": 0.8707
+  },
+  {
+   "category": "scalebar",
+   "bbox": [
+    358.1,
+    1807.1,
+    432.2,
+    81.1
+   ],
+   "score": 0.3014
+  },
+  {
+   "category": "caption",
+   "bbox": [
+    1168.4,
+    2148.0,
+    1152.5,
+    51.1
+   ],
+   "score": 0.8878,
+   "source": "ocr",
+   "text": "图1四川省各市州常住人口（第七次全国人口普查，2020)"
+  },
+  {
+   "category": "note",
+   "bbox": [
+    192.7,
+    2304.8,
+    2559.5,
+    40.5
+   ],
+   "score": 0.8956,
+   "source": "ocr",
+   "text": "投影为地理坐标，比例尺按中心纬度30.2°换算，1°经差约96km；市州名称取简称，标注点为面要素内部点；本图为示意性专"
+  }
+ ]
+}

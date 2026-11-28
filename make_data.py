@@ -257,6 +257,12 @@ def render_one(idx, split, seed, boundaries, values, data_dir, variant="none", s
     img_rel = f"images/{split}_{idx:04d}.jpg"
     os.makedirs(os.path.join(data_dir, "images"), exist_ok=True)
     os.makedirs(os.path.join(data_dir, "meta"), exist_ok=True)
+    # 图廓框（轴框）直出：W16 的框级闸门需要它。和六类同口径（像素、y 轴翻转）；
+    # 取「外接覆盖」取整，四边正好落在图廓线像素上（已验证，见 make_frame_annots.py）
+    e = ax.get_window_extent(renderer)
+    fx0, fx1 = math.floor(e.x0), math.ceil(e.x1)
+    fy0, fy1 = math.floor(PX_H - e.y1), math.ceil(PX_H - e.y0)
+    frame_bbox = [fx0, fy0, fx1 - fx0 + 1, fy1 - fy0 + 1]
     fig.savefig(os.path.join(data_dir, img_rel), dpi=DPI, pil_kwargs={"quality": jpeg_q})
     plt.close(fig)
 
@@ -267,6 +273,7 @@ def render_one(idx, split, seed, boundaries, values, data_dir, variant="none", s
         "split": split,
         "layout": {"legend_pos": "inside_r" if variant == "inside_r" else legend_pos,
                   "ramp": RAMPS.index(ramp), "style": style},
+        "frame": frame_bbox,
         "presence": {cls: presence.get(cls, False) for cls in CLASSES},
         "instances": anns,
     }

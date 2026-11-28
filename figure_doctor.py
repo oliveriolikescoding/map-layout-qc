@@ -74,7 +74,7 @@ def cite(classes, enabled=True):
 
 
 def run_detect(image, weights="model_mix/best.pt", tiles=2, infer_size=400,
-               gate=True, thr=0.3, python=None):
+               gate=True, thr=0.3, python=None, gate_impl="cls"):
     """调 detect.py 跑一遍完整链路，返回它落盘的 JSON。"""
     py = python or sys.executable
     out = os.path.join(tempfile.gettempdir(), f"doctor_{int(time.time() * 1000)}.json")
@@ -83,6 +83,7 @@ def run_detect(image, weights="model_mix/best.pt", tiles=2, infer_size=400,
            "--merge-text", "--ocr-text", "--out", out]
     if gate:
         cmd.append("--page-gate")
+        cmd += ["--gate-impl", gate_impl, "--gate-thr", str(thr)]
     r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, encoding="utf-8")
     if r.returncode != 0:
         raise RuntimeError(f"detect.py 失败：{r.stderr.strip()[-400:]}")
@@ -128,7 +129,11 @@ def report_md(res, v, image, cites=None):
              f"- 推理：短边 {res.get('infer_short_side')} px，{res.get('tiles')}×{res.get('tiles')} 分块，"
              f"OCR 文字分支{'开' if res.get('ocr_text') else '关'}",
              f"- 版面闸门：{'放行' if gate.get('has_map') else '拦下'}"
-             + (f"（p_map={gate.get('p_map')}，阈值 {gate.get('thr')}）" if gate else "（本次未启用）"),
+             + (f"（p_map={gate.get('p_map')}，阈值 {gate.get('thr')}）"
+                if gate.get("p_map") is not None else
+                f"（{gate.get('impl') or 'cls'} 实现，判据 {gate.get('reason')}）")
+             + (f"；图廓 {gate.get('frame')}" if gate.get("frame") else "")
+             if gate else "（本次未启用）",
              f"- 结论：**{'通过' if v['pass'] else '不通过'}** —— {v['reason']}", ""]
 
     lines += ["## 六类要素", "", "| 要素 | 状态 | 置信度 | 框（x, y, w, h） |", "|---|---|---|---|"]
@@ -179,11 +184,14 @@ def main():
     ap.add_argument("--cite", dest="cite", action="store_true", default=True,
                     help="缺失项附上 geo-qa 语料里的相关文档段（默认开）")
     ap.add_argument("--no-cite", dest="cite", action="store_false")
+    ap.add_argument("--gate-impl", dest="gate_impl", default="cls", choices=["cls", "frame", "both"],
+                    help="闸门实现：cls 分类器（默认）/ frame 框级几何 / both 两版都过")
     args = ap.parse_args()
     if not os.path.isabs(args.image):
         args.image = os.path.join(HERE, args.image)
 
-    res = run_detect(args.image, args.weights, args.tiles, args.infer_size, args.gate, args.thr)
+    res = run_detect(args.image, args.weights, args.tiles, args.infer_size, args.gate, args.thr,
+                     gate_impl=args.gate_impl)
     v = verdict(res)
     res["verdict"] = v
     need = list(v["missing"]) + list(v["optional_missing"])

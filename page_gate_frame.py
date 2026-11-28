@@ -1,0 +1,316 @@
+"""框级闸门（几何版）：判整页是不是地图版面，并把「图廓框」按像素框出来。
+
+和分类器版 `page_gate_cls.py` 的分工：
+    分类器版只给 p_map，说不清为什么；这一版给图廓框 + 三条可解释的拒绝理由
+    （框内贯穿横线过多 / 框内色过单 / 面积占比不够），可以直接被检测器当裁窗用。
+
+口径（与 `make_frame_annots.py` 的标注一致）：
+    图廓框 = 主图幅轴框，含图内家具，不含图题图注；拼图页每个面板各一框。
+    输出像素 bbox [x, y, w, h]，原点左上（y 向下）。
+
+    python page_gate_frame.py --image data/images/test_0000.jpg
+    python page_gate_frame.py --image ... --panels      # 拼图页要多面板
+    python page_gate_frame.py --eval                    # 跑留出集，写 build/gate_frame.json
+"""
+import argparse
+import glob
+import json
+import os
+
+import numpy as np
+from PIL import Image
+
+from page_gate import _pos
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _rect_candidates(dark, W, H, thr_row=0.30, thr_col=0.25):
+    """从暗像素的覆盖率里配出闭合矩形，按面积从小到大返回。
+
+    覆盖率阈值不能太高：拼图页里单个面板常常只占页宽的 30–45%，
+    阈值提到 0.38 时真图 `life.png` 的 (a) 面板直接漏掉（W15 遗留样本之一）。
+    """
+    row_cov = dark.mean(axis=1)
+    col_cov = dark.mean(axis=0)
+    hpos = _pos(row_cov, thr_row)
+    vpos = _pos(col_cov, thr_col)
+
+    rects = []
+    for i in range(len(hpos)):
+        for j in range(i + 1, len(hpos)):
+            y1, y2 = hpos[i], hpos[j]
+            if y2 - y1 < 0.18 * H:
+                continue
+            for a in range(len(vpos)):
+                for b in range(a + 1, len(vpos)):
+                    x1, x2 = vpos[a], vpos[b]
+                    if x2 - x1 < 0.22 * W:
+                        continue
+                    rects.append([x1, y1, x2, y2])
+    # 去掉互相套着的：内框面积不到外框 60% 且中心重合的视为同一张图的内饰
+    rects.sort(key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
+    keep = []
+    for r in rects:
+        ar = (r[2] - r[0]) * (r[3] - r[1])
+        nested = False
+        for k in keep:
+            ak = (k[2] - k[0]) * (k[3] - k[1])
+            if ar < 0.60 * ak or (r[0] >= k[0] - 6 and r[1] >= k[1] - 6
+                                  and r[2] <= k[2] + 6 and r[3] <= k[3] + 6):
+                nested = True
+                break
+        if not nested:
+            keep.append(r)
+    return keep
+
+
+def _edge_cover(dark, x1, y1, x2, y2):
+    """四条边上有多少比例的像素是暗的（线断没断）。"""
+    x1, y1, x2, y2 = int(x1), int(y1), int(x2), int(y2)
+    top = dark[y1, x1:x2 + 1].mean()
+    bot = dark[y2, x1:x2 + 1].mean()
+    lft = dark[y1:y2 + 1, x1].mean()
+    rgt = dark[y1:y2 + 1, x2].mean()
+    return [round(float(top), 3), round(float(bot), 3), round(float(lft), 3), round(float(rgt), 3)]
+
+
+def _inner_stats(img, dark, x1, y1, x2, y2):
+    """框内三件事：贯穿横线密度（图表轴线）、有效色数（≥1% 面积的颜色块）、边缘强度。
+
+    色数用 8×8×8 的粗量化后按覆盖率算，地图是几块大面积分色（≥4 块），
+    折线 / 散点 / 单色柱图通常只有 1–2 块；边缘强度区分「整块色 + 大量多边形边界」
+    与「白底上几根细线」。
+    """
+    x1i, y1i, x2i, y2i = int(x1) + 4, int(y1) + 4, int(x2) - 4, int(y2) - 4
+    inner = dark[max(y1i, 0):max(y2i, 1), max(x1i, 0):max(x2i, 1)]
+    fw = x2 - x1
+    if inner.size == 0:
+        return 1.0, 0, 0.0
+    rows_long = 0
+    for r in inner:
+        # 一行里最长连续暗段超过框宽 55% → 当作贯穿线（坐标轴 / 柱状图基线 / 表格分隔）
+        m = np.r_[0, r.astype(np.int8), 0]
+        idx = np.flatnonzero(np.diff(m) != 0)
+        if idx.size and (idx[1::2] - idx[::2]).max(initial=0) >= max(10, int(0.55 * fw)):
+            rows_long += 1
+    axis_density = rows_long / inner.shape[0]
+
+    crop = img.crop((x1i, y1i, x2i, y2i))
+    a = np.asarray(crop, dtype=np.float32)
+    q = (a // 32).astype(np.int32)
+    key = q[..., 0] * 64 + q[..., 1] * 8 + q[..., 2]
+    share = np.bincount(key.ravel()) / key.size
+    n_colors = int((share >= 0.01).sum())
+
+    g = a.mean(axis=2)
+    edge = float((np.abs(np.diff(g, axis=0)).mean() + np.abs(np.diff(g, axis=1)).mean()) / 2)
+    return float(axis_density), n_colors, round(edge, 2)
+
+
+def _component_frame(img, min_area=0.08, thr=250):
+    """兜底：亮灰图廓（发丝线，灰度 235–250）过不了暗像素阈值时，改用连通域外接框。
+
+    真图 `life.png` 的 (a) 面板图廓是 249 的浅灰细线，按「暗像素 < 200」的覆盖率找完全漏掉；
+    但它仍然是「页面里最大的非白连通块」，外接框就等于图廓（外溢最多几个像素，IoU 仍 > 0.97）。
+    """
+    from scipy import ndimage
+    a = np.asarray(img.convert("L"))
+    mask = a < thr
+    lab, n = ndimage.label(mask, structure=np.ones((3, 3)))
+    if n == 0:
+        return None
+    sizes = ndimage.sum(mask, lab, range(1, n + 1))
+    k = int(np.argmax(sizes)) + 1
+    ys, xs = np.where(lab == k)
+    x, y = int(xs.min()), int(ys.min())
+    w, h = int(xs.max()) - x + 1, int(ys.max()) - y + 1
+    if w * h / (a.shape[1] * a.shape[0]) < min_area:
+        return None
+    return [x, y, x + w, y + h]
+
+
+def analyze(path, max_side=1400, min_area=0.10, panels=False, thr_axis=0.30, thr_colors=4,
+            thr_edge=1.3, aspect=(0.5, 2.6)):
+
+    img0 = Image.open(path).convert("RGB")
+    w0, h0 = img0.size
+    scale = min(1.0, max_side / max(w0, h0))
+    img = img0.resize((int(round(w0 * scale)), int(round(h0 * scale)))) if scale < 1 else img0
+    W, H = img.size
+    dark = np.asarray(img.convert("L")) < 200
+
+    rects = _rect_candidates(dark, W, H)
+    scored = []
+    for x1, y1, x2, y2 in rects:
+        area = (x2 - x1) * (y2 - y1) / (W * H)
+        if area < min_area:
+            continue
+        if not (aspect[0] <= (x2 - x1) / max(y2 - y1, 1) <= aspect[1]):   # 长条形图例带不算图廓
+            continue
+        cov = _edge_cover(dark, x1, y1, x2, y2)
+        if min(cov) < 0.55:            # 边没闭合，不算图廓
+            continue
+        axis, ncol, edge = _inner_stats(img, dark, x1, y1, x2, y2)
+        ok = axis < thr_axis and ncol >= thr_colors and edge >= thr_edge
+        reason = "图廓闭合"
+        if not ok:
+            if axis >= thr_axis:
+                reason = f"框内贯穿横线过多（{axis:.2f}），像图表轴线"
+            elif ncol < thr_colors:
+                reason = f"框内只有 {ncol} 块成片颜色，像单色图表"
+            else:
+                reason = f"框内边缘强度 {edge:.2f} 偏低，像白底细线图"
+        scored.append({"rect": [x1, y1, x2, y2], "area": round(area, 3), "edge": cov,
+                       "axis": round(axis, 3), "colors": ncol, "edge_strength": edge,
+                       "ok": ok, "reason": reason})
+    scored.sort(key=lambda r: -r["area"])
+
+    good = [s for s in scored if s["ok"]]
+    via = "lines"
+    if not good:                       # 暗线一条也没配成 → 试亮灰发丝图廓兜底
+        cf = _component_frame(img)
+        if cf is not None:
+            x1, y1, x2, y2 = cf
+            area = (x2 - x1) * (y2 - y1) / (W * H)
+            if area >= min_area and aspect[0] <= (x2 - x1) / max(y2 - y1, 1) <= aspect[1]:
+                axis, ncol, edge = _inner_stats(img, dark, x1, y1, x2, y2)
+                # 兜底路径不用「贯穿横线」判据：栅格底图（NDVI 这类）每行都可能有长水平边，
+                # 加密到 0.41 会被误杀；这里改用「色块多 + 边缘极强」这一对栅格图独有的特征。
+                ok = ncol >= 4 and edge >= 4.0
+                good = [{"rect": [x1, y1, x2, y2], "area": round(area, 3),
+                         "edge": _edge_cover(dark, x1, y1, x2, y2), "axis": round(axis, 3),
+                         "colors": ncol, "edge_strength": edge, "ok": ok,
+                         "reason": "图廓闭合（亮灰线兜底）" if ok else
+                                   f"兜底框内不像地图（色 {ncol} / 边 {edge:.2f} / 轴 {axis:.2f}）"}]
+                via = "component"
+    good = [g for g in good if g["ok"]]
+    src_scale = 1.0 / scale
+
+    def to_px(r):
+        x, y, w, h = r[0], r[1], r[2] - r[0], r[3] - r[1]
+        return [int(round(x * src_scale)), int(round(y * src_scale)),
+                int(round(w * src_scale)), int(round(h * src_scale))]
+
+    if not good:
+        return {"file": str(path), "has_map": False, "frame": None, "via": None,
+                "reason": scored[0]["reason"] if scored else "没有闭合的图廓矩形",
+                "candidates": len(scored), "size": [w0, h0]}
+
+    top = good[0]
+    out = {"file": str(path), "has_map": True, "frame": to_px(top["rect"]), "via": via,
+           "reason": top["reason"], "area_ratio": top["area"], "edge_cover": top["edge"],
+           "axis_density": top["axis"], "colors": top["colors"],
+           "edge_strength": top["edge_strength"], "candidates": len(scored), "size": [w0, h0]}
+    if panels:
+        out["panels"] = [to_px(s["rect"]) for s in good]
+    return out
+
+
+# ---------------------------------------------------------------- 留出集评测
+def _iou(a, b):
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    x1, y1 = max(ax, bx), max(ay, by)
+    x2, y2 = min(ax + aw, bx + bw), min(ay + ah, by + bh)
+    inter = max(0, x2 - x1) * max(0, y2 - y1)
+    union = aw * ah + bw * bh - inter
+    return inter / union if union else 0.0
+
+
+def _load_frame_gt(root=None):
+    root = root or os.path.join(HERE, "data_frame")
+    gt = {}
+    for split in ("train", "val", "test"):
+        p = os.path.join(root, "annotations", f"{split}.json")
+        if not os.path.exists(p):
+            continue
+        d = json.load(open(p, encoding="utf-8"))
+        for img in d["images"]:
+            for a in d["annotations"]:
+                if a["image_id"] == img["id"]:
+                    gt[os.path.join(HERE, "data", img["file_name"])] = a["bbox"]
+    fk = os.path.join(root, "fakereal.json")
+    if os.path.exists(fk):
+        for r in json.load(open(fk, encoding="utf-8"))["images"]:
+            gt[os.path.join(HERE, r["file"])] = r["frame"]
+    return gt
+
+
+def run_eval(split="test", out=None):
+    gt = _load_frame_gt()
+    if split == "fakereal":
+        items = [(p, b) for p, b in gt.items() if "data_fakereal" in p.replace("\\", "/")]
+    else:
+        items = [(p, b) for p, b in gt.items() if os.path.basename(p).startswith(split + "_")]
+    out = out or f"build/gate_frame_{split}.json"
+    rows = []
+    for p, b in sorted(items):
+        r = analyze(p)
+        iou = _iou(r["frame"], b) if r["frame"] else 0.0
+        rows.append({"file": os.path.basename(p), "has_map": r["has_map"], "iou": round(iou, 4),
+                     "frame": r["frame"], "gt": b, "reason": r["reason"]})
+    hit = [x for x in rows if x["has_map"]]
+    summary = {
+        "split": split, "n": len(rows),
+        "pass_rate": round(len(hit) / max(len(rows), 1), 3),
+        "mean_iou": round(float(np.mean([x["iou"] for x in hit])), 4) if hit else 0.0,
+        "iou_ge_0.5": round(sum(1 for x in hit if x["iou"] >= 0.5) / max(len(rows), 1), 3),
+        "iou_ge_0.75": round(sum(1 for x in hit if x["iou"] >= 0.75) / max(len(rows), 1), 3),
+        "iou_lt_0.5": [x["file"] for x in hit if x["iou"] < 0.5][:10],
+    }
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    with open(os.path.join(HERE, out), "w", encoding="utf-8") as fh:
+        json.dump({"summary": summary, "rows": rows}, fh, ensure_ascii=False, indent=1)
+    print("→", out)
+    return summary
+
+
+def run_eval_neg(neg_dir="data_chart/images", limit=0, out="build/gate_frame_neg.json"):
+    """反例集：非地图页混进来的比例（越低越好）。"""
+    paths = sorted(glob.glob(os.path.join(HERE, neg_dir, "*")))
+    if limit:
+        paths = paths[:limit]
+    rows = []
+    for p in paths:
+        r = analyze(p)
+        rows.append({"file": os.path.basename(p), "has_map": r["has_map"],
+                     "frame": r["frame"], "reason": r["reason"]})
+    fp = sum(1 for r in rows if r["has_map"])
+    summary = {"dir": neg_dir, "n": len(rows), "false_positive": fp,
+               "fp_rate": round(fp / max(len(rows), 1), 3)}
+    print(json.dumps(summary, ensure_ascii=False))
+    with open(os.path.join(HERE, out), "w", encoding="utf-8") as fh:
+        json.dump({"summary": summary, "rows": rows}, fh, ensure_ascii=False, indent=1)
+    print("→", out)
+    return summary
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--image", nargs="*")
+    ap.add_argument("--panels", action="store_true")
+    ap.add_argument("--min-area", type=float, default=0.10)
+    ap.add_argument("--eval", nargs="?", const="test", default=None,
+                    help="跑留出集：--eval test / --eval val / --eval train")
+    ap.add_argument("--eval-neg", dest="eval_neg", nargs="?", const="data_chart/images", default=None,
+                    help="跑反例集（默认 data_chart/images）")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args()
+
+    if args.eval:
+        run_eval(args.eval, args.out)
+        return
+    if args.eval_neg:
+        run_eval_neg(args.eval_neg, args.limit, "build/gate_frame_neg.json")
+        return
+    for p in args.image:
+        r = analyze(p, min_area=args.min_area, panels=args.panels)
+        print(f"{os.path.basename(p)}: has_map={r['has_map']} frame={r['frame']} {r['reason']} via={r.get('via')}"
+              + (f" area={r.get('area_ratio')} axis={r.get('axis_density')} colors={r.get('colors')}"
+                 f" edge={r.get('edge_strength')}" if r["has_map"] else ""))
+
+
+if __name__ == "__main__":
+    main()

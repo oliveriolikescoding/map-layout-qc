@@ -1,0 +1,35 @@
+{
+ "generated_at": null,
+ "sources": {
+  "synth": {
+   "train": {
+    "images": 600,
+    "frames": 600,
+    "seed": 42
+   },
+   "val": {
+    "images": 100,
+    "frames": 100,
+    "seed": 7
+   },
+   "test": {
+    "images": 100,
+    "frames": 100,
+    "seed": 13
+   }
+  },
+  "fakereal": {
+   "images": 20,
+   "seeds": "100-119"
+  },
+  "real": {
+   "images": 3,
+   "files": [
+    "life.png",
+    "ndvi.png",
+    "sichuan.png"
+   ],
+   "note": "留作留出，不进训练；标注见 build/frame_manual.json"
+  }
+ }
+}

@@ -7,6 +7,7 @@
 #   .\run.ps1 eval         # 模型在 test 上的评测（需 model/best.pt）
 #   .\run.ps1 cross        # 跨版式 25 张（inside_r 变体）
 #   .\run.ps1 fakereal     # 重渲 20 张拟真图件 + 闸门留出验证
+#   .\run.ps1 frames       # 图廓框标注集 + 框级闸门评测（留出 / 反例两套）
 #   .\run.ps1 doctor       # 体检 CLI 跑一张样例
 #   .\run.ps1 test         # 单测
 #
@@ -76,6 +77,15 @@ for m in ['torch','torchvision','matplotlib','numpy','scipy','PIL','rapidocr_onn
         $imgs = Get-ChildItem data_fakereal/images/realpage_*.png | ForEach-Object { "data_fakereal/images/" + $_.Name }
         Invoke-Cmd (@("page_gate_cls.py", "--image") + $imgs + @("--out", "build/gate_fakereal.json"))
     }
+    "frames" {
+        if (-not (Test-Path "data_frame/annotations/test.json")) {
+            Invoke-Cmd @("make_frame_annots.py", "--synth", "--fakereal")
+        }
+        Invoke-Cmd @("page_gate_frame.py", "--eval", "test")
+        Invoke-Cmd @("page_gate_frame.py", "--eval", "fakereal")
+        Invoke-Cmd @("page_gate_frame.py", "--eval-neg")
+        Write-Host "反例集误放超过 5% 时先看 build/gate_frame_neg.json 里 has_map=true 的那几条" -ForegroundColor Yellow
+    }
     "doctor" {
         Invoke-Cmd @("figure_doctor.py", "--image", "data_realmap/images/sichuan.png", "--md", "build/doctor/sichuan.md")
         Write-Host "（weight 不在时改跑 docs/fig_results.png 也可，但闸门会判非地图）" -ForegroundColor Yellow
@@ -84,7 +94,7 @@ for m in ['torch','torchvision','matplotlib','numpy','scipy','PIL','rapidocr_onn
         Invoke-Cmd @("-m", "pytest", "tests", "-q")
     }
     default {
-        Write-Host "用法：.\run.ps1 <步骤>，步骤有 env / synth / rules / train / eval / cross / fakereal / doctor / test" -ForegroundColor Yellow
+        Write-Host "用法：.\run.ps1 <步骤>，步骤有 env / synth / rules / train / eval / cross / fakereal / frames / doctor / test" -ForegroundColor Yellow
         Write-Host "用 -Py 指定解释器，例如 .\run.ps1 train -Py C:\Users\me\anaconda3\envs\gpu\python.exe"
     }
 }

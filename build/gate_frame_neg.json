@@ -1,0 +1,1865 @@
+{
+ "summary": {
+  "dir": "data_chart/images",
+  "n": 300,
+  "false_positive": 11,
+  "fp_rate": 0.037
+ },
+ "rows": [
+  {
+   "file": "chart_0000.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0001.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0002.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内边缘强度 1.03 偏低，像白底细线图"
+  },
+  {
+   "file": "chart_0003.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0004.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.38），像图表轴线"
+  },
+  {
+   "file": "chart_0005.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0006.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0007.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0008.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0009.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0010.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0011.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0012.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0013.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0014.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0015.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0016.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0017.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0018.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0019.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0020.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0021.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0022.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0023.png",
+   "has_map": true,
+   "frame": [
+    700,
+    121,
+    965,
+    594
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0024.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.38），像图表轴线"
+  },
+  {
+   "file": "chart_0025.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0026.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0027.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0028.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0029.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0030.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0031.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0032.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0033.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0034.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.49），像图表轴线"
+  },
+  {
+   "file": "chart_0035.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0036.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0037.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0038.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0039.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0040.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0041.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0042.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0043.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0044.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0045.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0046.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0047.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0048.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0049.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0050.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0051.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0052.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0053.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0054.png",
+   "has_map": true,
+   "frame": [
+    1097,
+    112,
+    548,
+    644
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0055.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0056.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0057.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0058.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0059.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0060.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0061.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0062.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0063.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0064.png",
+   "has_map": true,
+   "frame": [
+    975,
+    102,
+    354,
+    446
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0065.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0066.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0067.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0068.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0069.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0070.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0071.png",
+   "has_map": true,
+   "frame": [
+    431,
+    113,
+    847,
+    405
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0072.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0073.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0074.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0075.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.49），像图表轴线"
+  },
+  {
+   "file": "chart_0076.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0077.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0078.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0079.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0080.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0081.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0082.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0083.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0084.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0085.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0086.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.57），像图表轴线"
+  },
+  {
+   "file": "chart_0087.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0088.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0089.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0090.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0091.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0092.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0093.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0094.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0095.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0096.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0097.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0098.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.30），像图表轴线"
+  },
+  {
+   "file": "chart_0099.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0100.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0101.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0102.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0103.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.36），像图表轴线"
+  },
+  {
+   "file": "chart_0104.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0105.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0106.png",
+   "has_map": true,
+   "frame": [
+    1173,
+    126,
+    459,
+    721
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0107.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0108.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0109.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0110.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0111.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0112.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0113.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0114.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0115.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0116.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0117.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0118.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0119.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0120.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0121.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0122.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0123.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.36），像图表轴线"
+  },
+  {
+   "file": "chart_0124.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0125.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.42），像图表轴线"
+  },
+  {
+   "file": "chart_0126.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0127.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0128.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.31），像图表轴线"
+  },
+  {
+   "file": "chart_0129.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0130.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0131.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0132.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0133.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0134.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0135.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0136.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0137.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0138.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0139.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0140.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0141.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0142.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0143.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0144.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0145.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0146.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0147.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0148.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0149.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0150.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0151.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0152.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0153.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0154.png",
+   "has_map": true,
+   "frame": [
+    1211,
+    199,
+    490,
+    709
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0155.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0156.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.38），像图表轴线"
+  },
+  {
+   "file": "chart_0157.png",
+   "has_map": true,
+   "frame": [
+    1064,
+    118,
+    663,
+    674
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0158.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0159.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0160.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0161.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0162.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0163.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0164.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0165.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0166.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0167.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0168.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0169.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0170.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0171.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0172.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0173.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.40），像图表轴线"
+  },
+  {
+   "file": "chart_0174.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0175.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0176.png",
+   "has_map": true,
+   "frame": [
+    774,
+    107,
+    376,
+    610
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0177.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0178.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0179.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0180.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0181.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0182.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0183.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.40），像图表轴线"
+  },
+  {
+   "file": "chart_0184.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0185.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0186.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0187.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0188.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0189.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0190.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0191.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0192.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0193.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0194.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0195.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0196.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0197.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0198.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0199.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.35），像图表轴线"
+  },
+  {
+   "file": "chart_0200.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0201.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0202.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0203.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0204.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0205.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0206.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0207.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0208.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.67），像图表轴线"
+  },
+  {
+   "file": "chart_0209.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0210.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0211.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.62），像图表轴线"
+  },
+  {
+   "file": "chart_0212.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0213.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0214.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0215.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0216.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0217.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0218.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.44），像图表轴线"
+  },
+  {
+   "file": "chart_0219.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.51），像图表轴线"
+  },
+  {
+   "file": "chart_0220.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0221.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0222.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0223.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0224.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0225.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0226.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0227.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0228.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0229.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.46），像图表轴线"
+  },
+  {
+   "file": "chart_0230.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0231.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0232.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0233.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0234.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0235.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.46），像图表轴线"
+  },
+  {
+   "file": "chart_0236.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0237.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0238.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内边缘强度 1.08 偏低，像白底细线图"
+  },
+  {
+   "file": "chart_0239.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0240.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0241.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0242.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0243.png",
+   "has_map": true,
+   "frame": [
+    712,
+    108,
+    539,
+    398
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0244.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0245.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0246.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0247.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0248.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0249.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0250.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0251.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0252.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0253.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0254.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0255.png",
+   "has_map": true,
+   "frame": [
+    265,
+    109,
+    552,
+    427
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0256.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0257.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.57），像图表轴线"
+  },
+  {
+   "file": "chart_0258.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0259.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0260.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0261.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0262.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0263.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0264.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0265.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0266.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0267.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0268.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0269.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0270.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0271.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0272.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0273.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.62），像图表轴线"
+  },
+  {
+   "file": "chart_0274.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 1 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0275.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0276.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0277.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.67），像图表轴线"
+  },
+  {
+   "file": "chart_0278.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0279.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.41），像图表轴线"
+  },
+  {
+   "file": "chart_0280.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0281.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0282.png",
+   "has_map": true,
+   "frame": [
+    1063,
+    125,
+    449,
+    712
+   ],
+   "reason": "图廓闭合"
+  },
+  {
+   "file": "chart_0283.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0284.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.34），像图表轴线"
+  },
+  {
+   "file": "chart_0285.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0286.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0287.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0288.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0289.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0290.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0291.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0292.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 3 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0293.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0294.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0295.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.47），像图表轴线"
+  },
+  {
+   "file": "chart_0296.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  },
+  {
+   "file": "chart_0297.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内贯穿横线过多（0.43），像图表轴线"
+  },
+  {
+   "file": "chart_0298.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "框内只有 2 块成片颜色，像单色图表"
+  },
+  {
+   "file": "chart_0299.png",
+   "has_map": false,
+   "frame": null,
+   "reason": "没有闭合的图廓矩形"
+  }
+ ]
+}

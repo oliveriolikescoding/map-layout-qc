@@ -206,6 +206,28 @@ python detect.py --infer --image 某图.png --weights model_mix/best.pt     --ti
 
 闸门权重 `model_gate/best.pt`（44 MB）不入仓，换机器用 `python gate_cls.py --epochs 8` 重训（GPU 约 5 分钟，`data_chart/`、`data_comp/` 由 `make_chart_pages.py`、`make_comp.py` 生成）。过程与判据见 `docs/W14-域适配记录.md` 三之四。
 
+## 六之四之二、框级闸门（W16，`page_gate_frame.py`）
+
+分类器版只给 p_map，说不清为什么；W16 补了可解释的框级版：**先判图廓，再给框**。
+
+- 标注由渲染器直出（`make_frame_annots.py`）：合成 800 张 + 拟真 20 张，每图 1 个图廓框，
+  走 `ax.get_window_extent(renderer)` 拿绘制后的真实轴框（`set_aspect` 会改动 axrect，不能直接算）。
+- 闸门三步：闭合矩形（四边覆盖率 ≥ 0.55、长宽比 0.5–2.6、面积 ≥ 0.10）→ 框内像不像地图
+  （贯穿横线 < 0.30、成片色块 ≥ 4、边缘强度 ≥ 1.3）→ 亮灰发丝图廓兜底（最大非白连通块，色块 ≥ 4 且边缘 ≥ 4）。
+- 实测：合成 train/val/test 与拟真 20 张**放行率 1.000、IoU 0.9957–0.9958、IoU≥0.75 占比 1.000**；
+  真图 3/3 放行（`life`、`ndvi` 走亮灰兜底）；反例 300 张图表页 frame 单独误放 3.7%，
+  与分类器版组合（`--gate-impl both`）**误放 0.0%**。
+
+```bash
+.\run.ps1 frames                                            # 标注 + 三套评测一把跑
+python page_gate_frame.py --image 某图.png --panels         # 拼图页各面板各一框
+python detect.py --infer --image X.png --page-gate --gate-impl both
+python figure_doctor.py --image X.png --gate-impl frame
+```
+
+注意 `--gate-clip` 默认不要开：图题、图注本来在图廓外，裁了就丢必需要素（sichuan 实测 5 框掉到 1 框）。
+细节与局限见 `docs/W16-框级闸门.md`。
+
 ## 六之五、体检 CLI（`figure_doctor.py`）
 
 把上面这条链路包成一条命令：一张图进，一份 Markdown 报告出，报告里写尺寸、闸门结论、六类逐项状态与框坐标，没有形容词。

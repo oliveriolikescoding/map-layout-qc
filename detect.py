@@ -340,12 +340,55 @@ def attach_ocr_text(args, dets, width, height):
 
 
 def apply_page_gate(args, dets, width, height):
-    """版面闸门（分类器版）：整页不是地图版面时，一个框都不出。"""
-    import page_gate_cls
-    res = page_gate_cls.analyze(args.image)
-    if not res["has_map"]:
-        return [], res
-    return dets, res
+    """版面闸门。--gate-impl 选实现：
+        cls   分类器版（默认）：p_map < thr 时一个框都不出；
+        frame 框级版：先判图廓，再把落在图廓外的框裁掉 / 丢掉（框内家具才算数）；
+        both  两版都跑，都判是地图才继续。
+    返回的是**扁平**的 gate 字典（顶层一定有 has_map / p_map 或 frame），
+    这样 figure_doctor 之类下游不用区分实现。
+    """
+    impl = getattr(args, "gate_impl", "cls")
+    out = {"impl": impl}
+    if impl in ("cls", "both"):
+        import page_gate_cls
+        c = page_gate_cls.analyze(args.image, thr=getattr(args, "gate_thr", 0.25))
+        out["cls_p_map"], out["cls_has_map"] = c["p_map"], c["has_map"]
+        out["p_map"] = c["p_map"]
+        out["thr"] = c.get("thr", getattr(args, "gate_thr", 0.25))
+        if not c["has_map"]:
+            out.update({"has_map": False, "reason": "分类器判为非地图页"})
+            return [], out
+    if impl in ("frame", "both"):
+        import page_gate_frame
+        fr = page_gate_frame.analyze(args.image, panels=bool(getattr(args, "gate_panels", False)))
+        out.update({k: fr[k] for k in ("has_map", "frame", "reason", "via", "area_ratio",
+                                       "axis_density", "colors", "edge_strength") if k in fr})
+        if "p_map" not in out:
+            out["p_map"] = None            # 框级版不给概率，只给判据
+        if not fr["has_map"]:
+            return [], out
+        slides = fr.get("panels") or ([fr["frame"]] if fr["frame"] else [])
+        if slides and getattr(args, "gate_clip", False):
+            dets = clip_to_slides(dets, slides)
+    out["has_map"] = True
+    return dets, out
+
+
+def clip_to_slides(dets, slides, slack=6):
+    """只留中心落在某个图廓（或面板）里的框，并把框裁到图廓边界内。"""
+    out = []
+    for d in dets:
+        x, y, w, h = d["bbox"]
+        cx, cy = x + w / 2, y + h / 2
+        for sx, sy, sw, sh in slides:
+            if sx - slack <= cx <= sx + sw + slack and sy - slack <= cy <= sy + sh + slack:
+                x1, x2 = max(x, sx), min(x + w, sx + sw)
+                y1, y2 = max(y, sy), min(y + h, sy + sh)
+                if x2 - x1 > 0.3 * w and y2 - y1 > 0.3 * h:
+                    d = dict(d, bbox=[x1, y1, x2 - x1, y2 - y1])
+                    out.append(d)
+                break
+    return out
 
 
 def main():
@@ -371,6 +414,11 @@ def main():
     ap.add_argument("--merge-text", dest="merge_text", action="store_true")
     ap.add_argument("--ocr-text", dest="ocr_text", action="store_true")
     ap.add_argument("--page-gate", dest="page_gate", action="store_true")
+    ap.add_argument("--gate-impl", dest="gate_impl", default="cls", choices=["cls", "frame", "both"],
+                    help="闸门实现：cls 分类器（默认）/ frame 框级几何 / both 两版都过")
+    ap.add_argument("--gate-thr", dest="gate_thr", type=float, default=0.25, help="cls 闸门阈值")
+    ap.add_argument("--gate-panels", dest="gate_panels", action="store_true", help="拼图页按面板各裁各的")
+    ap.add_argument("--gate-clip", dest="gate_clip", action="store_true", help="把框裁进图廓（frame 闸门）")
     ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"], help="auto 有卡用卡")
     ap.add_argument("--workers", type=int, default=0, help="DataLoader 进程数，>0 时需能 pickle 数据集")
     ap.add_argument("--amp", action="store_true", help="fp16 自动混合精度（仅 cuda 生效）")

@@ -9,6 +9,7 @@
 """
 import argparse
 import json
+import math
 import random
 from pathlib import Path
 
@@ -242,11 +243,16 @@ def render(seed, out_dir):
     global LAST_AX
     LAST_AX = ax
 
+    e = ax.get_window_extent(fig.canvas.get_renderer())
+    fx0, fx1 = math.floor(e.x0), math.ceil(e.x1)
+    fy0, fy1 = math.floor(H - e.y1), math.ceil(H - e.y0)
+    frame = [fx0, fy0, fx1 - fx0 + 1, fy1 - fy0 + 1]
+
     name = f"realpage_{seed:04d}"
     out = Path(out_dir) / "images"; out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / f"{name}.png", dpi=200, facecolor="white")
     plt.close(fig)
-    return name, W, H, dets, {"n_class": n_class, "legend_inside": bool(inside)}
+    return name, W, H, dets, {"n_class": n_class, "legend_inside": bool(inside), "frame": frame}
 
 
 def main():

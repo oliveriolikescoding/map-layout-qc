@@ -18,6 +18,10 @@ build/*
 !build/real_samples.json
 !build/page_gate.json
 !build/gate_fakereal.json
+!build/gate_frame_test.json
+!build/gate_frame_fakereal.json
+!build/gate_frame_neg.json
+!build/frame_data.json
 !build/gate_cross_renderer.json
 !build/rp_01*.json
 !build/rp_real_*.json
@@ -35,5 +39,6 @@ data_realmap/
 model_gate/
 
 data_fakereal/
+data_frame/
 model_gpu*/
 
